@@ -23,10 +23,22 @@ open('fairseq/modules/pointcloud/__init__.py','w').write('from .distance_attenti
 print("FIX 1 applied (dropped unused torch_geometric dependency)")
 PY
 
-# FIX 2: hasattr -> getattr so the model can be built without a GPT checkpoint
-sed -i 's/        if hasattr(args, "pretrained_gpt_checkpoint"):/        if getattr(args, "pretrained_gpt_checkpoint", None):/' \
-  fairseq/models/tgt2drug/transformer_3d.py
-echo "FIX 2 applied (clear error instead of a confusing one when no checkpoint is given)"
+# FIX 2: hasattr -> getattr in two places so the model builds without a checkpoint.
+# Both pretrained_model_checkpoint (line ~205) and pretrained_gpt_checkpoint (line ~539)
+# use hasattr, which is true even when the value is None/empty, causing a confusing
+# "missing seek method" error.
+python3 - <<'PY2'
+p = 'fairseq/models/tgt2drug/transformer_3d.py'
+s = open(p).read()
+s = s.replace(
+    'if hasattr(args, "pretrained_model_checkpoint"):',
+    'if getattr(args, "pretrained_model_checkpoint", None):')
+s = s.replace(
+    'if hasattr(args, "pretrained_gpt_checkpoint"):',
+    'if getattr(args, "pretrained_gpt_checkpoint", None):')
+open(p, 'w').write(s)
+print("FIX 2 applied (hasattr -> getattr for both checkpoint loaders)")
+PY2
 
 .venv/bin/python -c "import fairseq,torch,rdkit; from fairseq.tasks import TASK_REGISTRY; \
 print('OK  torch',torch.__version__,'| cuda',torch.cuda.is_available(),'| translation_coord',('translation_coord' in TASK_REGISTRY))"

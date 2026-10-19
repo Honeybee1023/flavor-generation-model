@@ -1,0 +1,33 @@
+#!/bin/bash
+# Molecule-only fine-tuning. No protein pocket.
+# Usage: bash pipeline/train.sh [extra fairseq flags]
+#   add --cpu for a CPU run; add --fp16 on GPU
+set -ex
+cd "$(dirname "$0")/.."
+DATA=${DATA:-molonly/bin}
+SAVE=${SAVE:-molonly/ckpt}
+GPT=${GPT:-gpt_model/checkpoint_best.pt}
+EPOCHS=${EPOCHS:-10}
+LR=${LR:-1e-5}
+
+GPT_ARG=()
+if [ -f "$GPT" ]; then GPT_ARG=(--pretrained-gpt-checkpoint "$GPT")
+else echo "WARNING: $GPT not found - training from random weights. Output will be meaningless."; fi
+
+# REMOVED vs the stock scripts/train.sh, because there is no pocket:
+#   --use-src-coord   (no coordinate files exist)
+#   --dist-attn       (MUST go: builds distance-attention layers that the
+#                      no-coordinate path then calls with the wrong signature)
+#   --move-to-origin --random-rotation   (geometric normalisation, meaningless here)
+.venv/bin/python train.py "$DATA" \
+  -s tg -t m1 --task translation_coord --arch transformer_3d \
+  --share-decoder-input-output-embed \
+  --criterion label_smoothed_cross_entropy_with_vae --label-smoothing 0.1 \
+  --optimizer adam --adam-betas "(0.9, 0.98)" --adam-eps 1e-06 --clip-norm 0.0 \
+  --lr-scheduler inverse_sqrt_es --lr "$LR" --warmup-updates 500 --weight-decay 1e-4 \
+  --dropout 0.2 --max-tokens 1024 --batch-size 32 \
+  --encoder-layers 4 --encoder-embed-dim 256 --encoder-ffn-embed-dim 1024 --encoder-attention-heads 8 \
+  --decoder-layers 12 --decoder-embed-dim 768 --decoder-ffn-embed-dim 3072 --decoder-attention-heads 12 \
+  --no-token-positional-embeddings --vae \
+  --max-epoch "$EPOCHS" --save-dir "$SAVE" \
+  --log-interval 20 --log-format simple "${GPT_ARG[@]}" "$@" 2>&1 | tee -a "$SAVE.log"

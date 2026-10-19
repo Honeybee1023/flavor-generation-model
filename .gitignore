@@ -1,0 +1,27 @@
+# ===== TamGen molecule-only pipeline =====
+
+# Datasets (large; not redistributable)
+*.smi
+*.parquet
+
+# Model checkpoints (download from Zenodo — see pipeline/README.md)
+gpt_model/checkpoint_best.pt
+checkpoints/
+
+# Training / generation outputs
+molonly*/
+
+# Python environment
+.venv/
+*.egg-info/
+__pycache__/
+*.pyc
+*.pyo
+*.so
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Internal docs
+START_HERE.md

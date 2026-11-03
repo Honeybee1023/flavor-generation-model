@@ -547,12 +547,6 @@ class TransformerDecoderFromPretrained(TransformerDecoder):
                                  'dict.txt')),
             )
             self.load_state_dict(gpt_loaded_state_dict, strict=True)
-            if args.fix_decoder_params:
-                for param in self.parameters():
-                    param.requires_grad = False
-                for layer in self.layers:
-                    for param in layer.encoder_attn.parameters():
-                        param.requires_grad = True
 
         for layer in self.layers:
             layer.encoder_attn = MultiheadAttention(
@@ -563,6 +557,25 @@ class TransformerDecoderFromPretrained(TransformerDecoder):
                 dropout=args.attention_dropout,
                 encoder_decoder_attention=True,
             )
+
+        # FIX 3 (local): freeze the decoder except cross-attention.
+        #
+        # Upstream puts this block inside the `pretrained_gpt_checkpoint` branch
+        # above and before the encoder_attn rebuild, so it has two problems:
+        #   1. --fix-decoder-params is silently a no-op unless
+        #      --pretrained-gpt-checkpoint is also passed. We restore from a merged
+        #      checkpoint with --restore-file instead, so upstream would ignore the
+        #      flag and quietly train all 105M decoder parameters.
+        #   2. It unfroze the encoder_attn modules that the loop below then threw
+        #      away, so the thawing only worked by accident.
+        # Running it here, unconditionally and after the rebuild, means the flag
+        # does what its name says however the weights arrived.
+        if getattr(args, 'fix_decoder_params', False):
+            for param in self.parameters():
+                param.requires_grad = False
+            for layer in self.layers:
+                for param in layer.encoder_attn.parameters():
+                    param.requires_grad = True
 
 @register_model_architecture('transformer_3d', 'transformer_3d')
 def base_architecture(args):

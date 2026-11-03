@@ -307,7 +307,7 @@ DATA=molonly_pocket/bin bash pipeline/train_protein.sh --fp16</pre>
   <h3><span class="t">4. Coordinate with Tiffany on structural data</span><span class="pill mid">One open question</span></h3>
   <p>Spec and fill-in template are ready. The open piece is factual and not mine to answer
   from here: <strong>does an experimental human sweet-receptor structure exist?</strong> My
-  environment had no network access, so the <code>9NLB</code> lead is unverified.</p>
+  environment had no network access, so the <code>9NOV</code> lead is unverified.</p>
   <p class="ev">It forks the plan. An experimental structure hands us a real pocket centre
   for free; without one we use AlphaFold models of TAS1R2 (Q8TE23) and TAS1R3 (Q7RTX0) and
   report a predicted pocket as a caveat.</p>
@@ -347,7 +347,7 @@ DATA=molonly_pocket/bin bash pipeline/train_protein.sh --fp16</pre>
     <h4>Anyone with a browser</h4>
     <ul>
       <li>Check RCSB for a human TAS1R2/TAS1R3 structure and confirm or kill
-        <code>9NLB</code>. Two minutes, and it forks our plan.</li>
+        <code>9NOV</code>. Two minutes, and it forks our plan.</li>
     </ul>
   </div>
 </div>
@@ -371,9 +371,9 @@ can now run in parallel.</p>
 
 <div class="flag">
   <h4>One correction before the final deck</h4>
-  <p>The slide says the baseline was 10 epochs on CPU. The log shows <strong>three</strong>, and
-  loss was still falling when it stopped. Small thing, but it is the kind of number a client
-  checks.</p>
+  <p>The slide says the baseline was 10 epochs on CPU. The log shows <strong>three</strong>,
+  and loss was still falling when it stopped. Worth correcting before the number gets
+  quoted anywhere downstream.</p>
 </div>
 
 <footer>

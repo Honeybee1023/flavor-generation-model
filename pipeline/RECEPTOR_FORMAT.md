@@ -131,7 +131,7 @@ What we need from the structural side, in priority order:
 
 Open question I could not settle here: **whether an experimental human TAS1R2/TAS1R3
 structure exists.** The network was unavailable in this session, so the lead mentioning
-PDB `9NLB` is unverified. Someone should check RCSB directly before we commit to the
+PDB `9NOV` is unverified. Someone should check RCSB directly before we commit to the
 AlphaFold route, because an experimental structure would be materially better and would
 also hand us a real pocket centre for free.
 

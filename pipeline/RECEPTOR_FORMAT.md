@@ -23,15 +23,15 @@ So for TamGen we do **not** need docked poses, co-crystal ligand conformers, or 
 
 This does not make poses worthless to the project overall. They would matter for
 *validating* generated molecules afterwards, which is a separate question from what
-the model consumes. Worth keeping that distinction explicit when we report out.
+the model consumes. Worth keeping that distinction explicit in any write-up.
 
 ## What is actually needed, per training example
 
-| # | Item | Form | Who |
-|---|------|------|-----|
-| 1 | Receptor structure | one **mmCIF** file | Honjar / Tiffany |
-| 2 | Pocket centre | three numbers, x y z, Angstroms, in that file's own frame | Tiffany |
-| 3 | Binder | one SMILES string | Tiffany / Selin |
+| # | Item | Form |
+|---|------|------|
+| 1 | Receptor structure | one **mmCIF** file |
+| 2 | Pocket centre | three numbers, x y z, Angstroms, in that file's own frame |
+| 3 | Binder | one SMILES string |
 
 That is the whole input. One CSV row per receptor-ligand pair:
 
@@ -94,9 +94,9 @@ python pipeline/pocket_center.py structures/tas1r2.cif --residues A:147,A:302,A:
 The first form reproduces upstream's own published centre for 7vh8 to four decimals,
 so the arithmetic matches what the released model was trained on.
 
-The second form is the one the sweet receptor will probably need, and it is where
-Tiffany's and Selin's literature work lands directly: **a list of binding-site residue
-numbers is enough to define the pocket.** No structure of a bound sweetener required.
+The second form is the one the sweet receptor will probably need, and it is the reason
+literature mutagenesis data is sufficient here: **a list of binding-site residue numbers
+is enough to define the pocket.** No structure of a bound sweetener required.
 
 ## What comes out
 
@@ -129,9 +129,9 @@ What we need from the structural side, in priority order:
 3. **5-10 binder SMILES** with the evidence tier recorded per compound
    (experimental binding / functional assay / predicted only). SMILES alone — no 3D.
 
-Open question I could not settle here: **whether an experimental human TAS1R2/TAS1R3
-structure exists.** The network was unavailable in this session, so the lead mentioning
-PDB `9NOV` is unverified. Someone should check RCSB directly before we commit to the
+Open question, still unsettled: **whether an experimental human TAS1R2/TAS1R3
+structure exists.** It has not been checked against RCSB, so the lead mentioning
+PDB `9NOV` is unverified. This should be confirmed before committing to the
 AlphaFold route, because an experimental structure would be materially better and would
 also hand us a real pocket centre for free.
 

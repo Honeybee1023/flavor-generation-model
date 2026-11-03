@@ -122,8 +122,8 @@ footer{margin-top:56px;border-top:1px solid var(--rule);padding-top:16px;color:v
 
 <header class="mast">
   <div class="eyebrow">TamGen &middot; Stage 1 deliverable</div>
-  <h1>Pocket conditioning works, and I found why our model was producing junk</h1>
-  <p class="sub">Honjar &middot; 2 Nov 2026 &middot; for Thursday's check-in</p>
+  <h1>Pocket conditioning works, and the cause of the degenerate output is identified</h1>
+  <p class="sub">Status as of 3 Nov 2026</p>
 </header>
 
 <section class="verdict">
@@ -132,7 +132,7 @@ footer{margin-top:56px;border-top:1px solid var(--rule);padding-top:16px;color:v
   confirmed our molecule-only decoder can be transplanted into it, which was the open
   architectural question.</p>
   <p>Testing it exposed something bigger: our molecule-only checkpoint generates
-  <strong>0&ndash;3% valid molecules</strong> against the released model's 95%. I traced it to the
+  <strong>0&ndash;3% valid molecules</strong> against the released model's 95%. The cause is the
   root cause. <strong>We were loading the pretrained GPT into a decoder wired differently from
   the one it was trained in</strong> &mdash; pre-norm vs post-norm, gelu vs relu, positional
   embeddings on vs off. The parameter names all match, so nothing errors; the weights just
@@ -167,9 +167,9 @@ footer{margin-top:56px;border-top:1px solid var(--rule);padding-top:16px;color:v
 </div>
 
 <h2 class="sec">The measurement that settles it</h2>
-<p class="sec-note">I built the model, loaded the pretrained GPT, ran <strong>zero</strong> training
-steps, and generated. Same weights in both rows. The only difference is how the decoder
-around them is wired.</p>
+<p class="sec-note">The model was built, the pretrained GPT loaded, and generation run after
+<strong>zero</strong> training steps. Same weights in both rows. The only difference is how
+the decoder around them is wired.</p>
 
 <div class="scroll">
 <table>
@@ -213,7 +213,7 @@ around them is wired.</p>
 <em>same</em> mismatch against the GPT. Upstream gets away with it by training on far more
 data for much longer, and recovers. Three CPU epochs on 22,500 molecules does not.</p>
 
-<h2 class="sec">What I changed</h2>
+<h2 class="sec">Changes made</h2>
 
 <div class="task done">
   <h3><span class="t">Start from the released protein checkpoint, not the GPT</span><span class="pill ok">Done</span></h3>
@@ -270,7 +270,7 @@ DATA=molonly_pocket/bin bash pipeline/train_protein.sh --fp16</pre>
   missing, which makes any pocket extraction die on import.</p>
 </div>
 
-<h2 class="sec">My four tasks</h2>
+<h2 class="sec">Status against the four objectives</h2>
 
 <div class="task done">
   <h3><span class="t">1. Can the molecule-only decoder load into the protein pipeline?</span><span class="pill ok">Answered</span></h3>
@@ -304,19 +304,19 @@ DATA=molonly_pocket/bin bash pipeline/train_protein.sh --fp16</pre>
 </div>
 
 <div class="task open">
-  <h3><span class="t">4. Coordinate with Tiffany on structural data</span><span class="pill mid">One open question</span></h3>
-  <p>Spec and fill-in template are ready. The open piece is factual and not mine to answer
-  from here: <strong>does an experimental human sweet-receptor structure exist?</strong> My
-  environment had no network access, so the <code>9NOV</code> lead is unverified.</p>
+  <h3><span class="t">4. Structural data requirements</span><span class="pill mid">One open question</span></h3>
+  <p>Spec and fill-in template are ready. One factual question is outstanding:
+  <strong>does an experimental human sweet-receptor structure exist?</strong> It could not be
+  checked in an environment without network access, so the <code>9NOV</code> lead is unverified.</p>
   <p class="ev">It forks the plan. An experimental structure hands us a real pocket centre
   for free; without one we use AlphaFold models of TAS1R2 (Q8TE23) and TAS1R3 (Q7RTX0) and
   report a predicted pocket as a caveat.</p>
 </div>
 
-<h2 class="sec">What I need from each of you</h2>
+<h2 class="sec">What still needs doing</h2>
 <div class="asks">
   <div class="ask">
-    <h4>Tiffany &mdash; it got smaller</h4>
+    <h4>Structural data &mdash; the requirement shrank</h4>
     <ul>
       <li><strong>No docking, no conformers, no bound poses.</strong> The model discards them.</li>
       <li>SMILES for the 5&ndash;10 binders, with evidence tier per compound.</li>
@@ -325,40 +325,40 @@ DATA=molonly_pocket/bin bash pipeline/train_protein.sh --fp16</pre>
     </ul>
   </div>
   <div class="ask">
-    <h4>Selin</h4>
+    <h4>Binder shortlist</h4>
     <ul>
-      <li>Unchanged &mdash; the shortlist with evidence source and strength feeds the SMILES
-        column directly.</li>
+      <li>Requirement unchanged &mdash; a shortlist with evidence source and strength feeds the
+        SMILES column directly.</li>
       <li>Binding-site residue numbers from the mutagenesis literature double as our pocket
         definition, so they are worth capturing.</li>
     </ul>
   </div>
   <div class="ask">
-    <h4>Quinn</h4>
+    <h4>Evaluation and scorecard</h4>
     <ul>
-      <li>This week's molecule-only output is degenerate &mdash; NP score and diversity on it
-        will not mean anything. Worth not spending time on.</li>
-      <li>Please put <strong>validity first</strong> in the scorecard. It is the metric that
+      <li>The current molecule-only output is degenerate &mdash; NP score and diversity
+        computed on it carry no meaning, so scoring it is wasted effort.</li>
+      <li><strong>Validity belongs first</strong> in the scorecard. It is the metric that
         catches this class of failure.</li>
       <li>Falling validation loss did not predict the collapse. <code>sanity_check.py</code> does.</li>
     </ul>
   </div>
   <div class="ask">
-    <h4>Anyone with a browser</h4>
+    <h4>Structure database lookup</h4>
     <ul>
-      <li>Check RCSB for a human TAS1R2/TAS1R3 structure and confirm or kill
-        <code>9NOV</code>. Two minutes, and it forks our plan.</li>
+      <li>Check RCSB for a human TAS1R2/TAS1R3 structure and confirm or rule out
+        <code>9NOV</code>. Quick to do, and it determines which route below applies.</li>
     </ul>
   </div>
 </div>
 
 <h2 class="sec">Where this leaves the week</h2>
-<p class="sec-note">The pocket work is done and the blocker I found is fixed. Two things
-can now run in parallel.</p>
+<p class="sec-note">The pocket work is done and the blocker is fixed. Two things can now
+run in parallel.</p>
 
 <div class="task done">
   <h3><span class="t">Generate against the sweet receptor</span><span class="pill ok">Unblocked</span></h3>
-  <p>Needs only Tiffany's structure and a pocket centre. Produces molecules for a real
+  <p>Needs only a receptor structure and a pocket centre. Produces molecules for a real
   receptor using weights that score ~95% validity.</p>
 </div>
 

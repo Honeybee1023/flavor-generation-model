@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Conditioning Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: verdict, then the one decisive measurement, then detail */
+  --maroon:#7d1a2d; --maroon-deep:#55101d; --blush:#f3e2e4;
+  --paper:#ffffff; --canvas:#f8f6f5; --ink:#2b2d2f; --muted:#6d6866; --rule:#e5dedc;
+  --good:#1f6b4f; --good-bg:#e4f0ea; --warn:#8a5a12; --warn-bg:#f7ecd9;
+  --bad:#8e2238; --bad-bg:#f6e0e4; --code-bg:#faf7f6;
+  --display:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --body:'Source Sans 3','Helvetica Neue',Arial,sans-serif;
+  --mono:'IBM Plex Mono','SFMono-Regular',Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --maroon:#e1889a; --maroon-deep:#f0b3bf; --blush:#3a1b22;
+    --paper:#1b1a1c; --canvas:#141315; --ink:#eceaea; --muted:#a7a09e; --rule:#332f31;
+    --good:#7fd0ac; --good-bg:#17301f; --warn:#e5bc77; --warn-bg:#332714;
+    --bad:#ef93a3; --bad-bg:#361a20; --code-bg:#201e21; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --maroon:#e1889a; --maroon-deep:#f0b3bf; --blush:#3a1b22;
+  --paper:#1b1a1c; --canvas:#141315; --ink:#eceaea; --muted:#a7a09e; --rule:#332f31;
+  --good:#7fd0ac; --good-bg:#17301f; --warn:#e5bc77; --warn-bg:#332714;
+  --bad:#ef93a3; --bad-bg:#361a20; --code-bg:#201e21; color-scheme:dark;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--body);
+  font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px 72px;}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0;}
+code{font-family:var(--mono);font-size:0.88em;background:var(--code-bg);
+  border:1px solid var(--rule);padding:1px 5px;}
+a{color:var(--maroon);}
+
+.mast{padding:48px 0 24px;border-bottom:3px solid var(--maroon);}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--maroon);margin-bottom:12px;}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.1;font-weight:700;letter-spacing:-.015em;}
+.mast .sub{color:var(--muted);font-size:15px;margin-top:14px;font-family:var(--mono);}
+
+.verdict{background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--maroon);
+  padding:22px 26px;margin:28px 0 0;}
+.verdict h2{font-size:20px;margin-bottom:10px;}
+.verdict p{margin:0 0 12px;max-width:72ch;}
+.verdict p:last-child{margin-bottom:0;}
+.verdict strong{color:var(--maroon-deep);}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:28px 0 0;}
+.tile{background:var(--paper);border:1px solid var(--rule);padding:16px 18px;}
+.tile .k{font-family:var(--display);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;}
+.tile .v{font-family:var(--display);font-size:29px;font-weight:700;line-height:1.05;
+  font-variant-numeric:tabular-nums;}
+.tile .n{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.4;}
+.tile.ok .v{color:var(--good);} .tile.no .v{color:var(--bad);} .tile.mid .v{color:var(--warn);}
+
+h2.sec{font-size:25px;margin:52px 0 6px;padding-top:22px;border-top:1px solid var(--rule);}
+.sec-note{color:var(--muted);margin:0 0 20px;max-width:72ch;}
+
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--rule);
+  font-variant-numeric:tabular-nums;}
+caption{text-align:left;font-size:14px;color:var(--muted);padding:0 0 9px;}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--rule);font-size:15.5px;}
+th{font-family:var(--display);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);font-weight:600;}
+tbody tr:last-child td{border-bottom:none;}
+td.num{text-align:right;}
+tr.hl td{background:var(--blush);}
+td.on{color:var(--good);font-weight:600;} td.off{color:var(--bad);font-weight:600;}
+.scroll{overflow-x:auto;}
+
+.pill{display:inline-block;font-family:var(--display);font-size:10.5px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;padding:3px 8px;white-space:nowrap;}
+.pill.ok{background:var(--good-bg);color:var(--good);}
+.pill.no{background:var(--bad-bg);color:var(--bad);}
+.pill.mid{background:var(--warn-bg);color:var(--warn);}
+
+.task{background:var(--paper);border:1px solid var(--rule);padding:18px 22px;margin-bottom:10px;
+  border-left:3px solid var(--rule);}
+.task.done{border-left-color:var(--good);}
+.task.open{border-left-color:var(--warn);}
+.task h3{font-size:17px;margin-bottom:5px;display:flex;gap:10px;align-items:baseline;
+  flex-wrap:wrap;justify-content:space-between;}
+.task h3 span.t{flex:1 1 auto;min-width:0;}
+.task p{margin:7px 0 0;font-size:16px;}
+.task p.ev{color:var(--muted);font-size:14.5px;border-top:1px dashed var(--rule);
+  padding-top:8px;margin-top:11px;}
+
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px;}
+.ask{background:var(--paper);border:1px solid var(--rule);padding:16px 18px;}
+.ask h4{font-size:15px;color:var(--maroon);margin-bottom:8px;}
+.ask ul{margin:0;padding-left:18px;}
+.ask li{font-size:15.5px;margin-bottom:6px;}
+.ask li:last-child{margin-bottom:0;}
+
+.flag{background:var(--blush);border:1px solid var(--rule);padding:16px 20px;margin-top:18px;}
+.flag h4{font-size:15px;color:var(--maroon-deep);margin-bottom:6px;}
+.flag p{margin:0;font-size:16px;}
+.flag p + p{margin-top:9px;}
+
+pre{margin:14px 0 0;background:var(--code-bg);border:1px solid var(--rule);padding:14px 16px;
+  overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.7;}
+
+footer{margin-top:56px;border-top:1px solid var(--rule);padding-top:16px;color:var(--muted);
+  font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;}
+
+@media (max-width:700px){body{font-size:16px;} th,td{padding:9px 10px;font-size:14.5px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow">TamGen &middot; Stage 1 deliverable</div>
+  <h1>Pocket conditioning works, and I found why our model was producing junk</h1>
+  <p class="sub">Honjar &middot; 2 Nov 2026 &middot; for Thursday's check-in</p>
+</header>
+
+<section class="verdict">
+  <h2>The one-paragraph version</h2>
+  <p>The protein-pocket pathway is <strong>re-enabled and verified end to end</strong>, and I
+  confirmed our molecule-only decoder can be transplanted into it, which was the open
+  architectural question.</p>
+  <p>Testing it exposed something bigger: our molecule-only checkpoint generates
+  <strong>0&ndash;3% valid molecules</strong> against the released model's 95%. I traced it to the
+  root cause. <strong>We were loading the pretrained GPT into a decoder wired differently from
+  the one it was trained in</strong> &mdash; pre-norm vs post-norm, gelu vs relu, positional
+  embeddings on vs off. The parameter names all match, so nothing errors; the weights just
+  land in the wrong network. The model is broken <em>before the first training step</em>.</p>
+  <p>The fix is to stop initialising from the GPT and start from the released protein
+  checkpoint, which is already valid, already has a trained pocket encoder, and already has
+  the architecture we need. That also makes the whole graft step unnecessary. Verified and
+  in the pipeline.</p>
+</section>
+
+<div class="tiles">
+  <div class="tile ok">
+    <div class="k">Pocket pathway</div>
+    <div class="v">Live</div>
+    <div class="n">Trains, generates, responds to pocket geometry</div>
+  </div>
+  <div class="tile no">
+    <div class="k">Old init, step 0</div>
+    <div class="v">0%</div>
+    <div class="n">Valid molecules, before any training</div>
+  </div>
+  <div class="tile ok">
+    <div class="k">Architecture matched</div>
+    <div class="v">100%</div>
+    <div class="n">Same weights, correct wiring, zero training</div>
+  </div>
+  <div class="tile ok">
+    <div class="k">Root cause</div>
+    <div class="v">Found</div>
+    <div class="n">Fixed in the pipeline, with a check so it can't recur quietly</div>
+  </div>
+</div>
+
+<h2 class="sec">The measurement that settles it</h2>
+<p class="sec-note">I built the model, loaded the pretrained GPT, ran <strong>zero</strong> training
+steps, and generated. Same weights in both rows. The only difference is how the decoder
+around them is wired.</p>
+
+<div class="scroll">
+<table>
+  <caption>120 molecules each, beam 10, identical data and seed.</caption>
+  <thead>
+    <tr><th>Step-0 model</th><th class="num">Valid</th><th>Output</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Built the way <code>train.sh</code> built it</td><td class="num off">0.0%</td>
+      <td>Runs to the length cap, no parseable chemistry</td></tr>
+    <tr class="hl"><td>Built to match the GPT's own architecture</td><td class="num on">100.0%</td>
+      <td>Real molecules, median length 95</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="flag">
+  <h4>Why nobody caught it</h4>
+  <p>Every parameter name matches, so <code>load_state_dict</code> succeeds silently. Training
+  then runs normally and validation perplexity falls every epoch (3.94 &rarr; 3.80 &rarr; 3.67),
+  because perplexity is measured with the correct answer fed in one token at a time. It
+  cannot see a model that falls apart when it has to write unaided.</p>
+  <p>There was no error message anywhere in this. That is the part worth remembering.</p>
+</div>
+
+<h2 class="sec">The three settings that disagree</h2>
+<div class="scroll">
+<table>
+  <caption>Read off each checkpoint's own stored args.</caption>
+  <thead>
+    <tr><th>Decoder setting</th><th>Pretrained GPT</th><th>Released TamGen</th><th>Our train.sh</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>decoder_normalize_before</code></td><td class="on">True</td><td>False</td><td class="off">False</td></tr>
+    <tr><td><code>activation_fn</code></td><td class="on">gelu</td><td>relu</td><td class="off">relu</td></tr>
+    <tr><td>positional embeddings</td><td class="on">on</td><td>off</td><td class="off">off</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="sec-note" style="margin-top:14px;">The released TamGen checkpoint has the
+<em>same</em> mismatch against the GPT. Upstream gets away with it by training on far more
+data for much longer, and recovers. Three CPU epochs on 22,500 molecules does not.</p>
+
+<h2 class="sec">What I changed</h2>
+
+<div class="task done">
+  <h3><span class="t">Start from the released protein checkpoint, not the GPT</span><span class="pill ok">Done</span></h3>
+  <p>It is already ~95% valid, already has a trained pocket encoder and cross-attention,
+  and its architecture is the one pocket conditioning needs. Fine-tuning from it trains
+  cleanly on our natural-product data.</p>
+  <p>This also collapses a step: the architecture now matches end to end, so there is
+  nothing to graft and plain <code>--restore-file</code> works.</p>
+  <pre>python pipeline/prepare_molonly_pocket.py -o molonly_pocket
+DATA=molonly_pocket/bin bash pipeline/train_protein.sh --fp16</pre>
+  <p class="ev">New script <code>prepare_molonly_pocket.py</code> gives each molecule a
+  one-residue placeholder pocket at the origin, so molecule-only data loads into the
+  pocket-conditioned architecture unchanged.</p>
+</div>
+
+<div class="task done">
+  <h3><span class="t">Verified: fine-tuning this way keeps the chemistry</span><span class="pill ok">Measured</span></h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Checkpoint</th><th class="num">Valid</th><th class="num">Unique</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Released, before fine-tuning</td><td class="num on">70.0%</td><td class="num">71</td><td>reference</td></tr>
+      <tr class="hl"><td>After fine-tuning on our molecules</td><td class="num on">66.7%</td><td class="num">75</td><td>chemistry intact, more variety</td></tr>
+      <tr><td>Old GPT-initialised run</td><td class="num off">12.0%</td><td class="num">15</td><td>collapsed</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="ev">Honest caveat: this was a 2-epoch run on 3,000 molecules to prove the
+  mechanism, not a production run. It shows validity survives fine-tuning from this
+  starting point, which is the thing that failed before. The full-dataset GPU run is the
+  next step, not a finished result.</p>
+</div>
+
+<div class="task done">
+  <h3><span class="t">A pre-flight check, so this fails loudly next time</span><span class="pill ok">Done</span></h3>
+  <p><code>sanity_check.py</code> samples a checkpoint and fails on the exact signatures of
+  this bug: low validity, length pinned at the cap, output collapsed to one repeated motif.
+  A couple of minutes, and it would have caught this on day one.</p>
+  <pre>python pipeline/sanity_check.py --ckpt &lt;ckpt&gt; --data &lt;bin&gt; [--coord]</pre>
+</div>
+
+<div class="task done">
+  <h3><span class="t">The GPT path still works, if we want it</span><span class="pill ok">Done</span></h3>
+  <p><code>GPT_ARCH=1 bash pipeline/train.sh</code> matches the GPT's architecture and starts at
+  100% valid. Use it only for a pure molecule-only model &mdash; that checkpoint can never be
+  grafted onto the released pocket encoder, and the script says so.</p>
+</div>
+
+<div class="task done">
+  <h3><span class="t">Two bugs fixed along the way</span><span class="pill ok">Done</span></h3>
+  <p><code>--fix-decoder-params</code> was silently a no-op unless you also passed
+  <code>--pretrained-gpt-checkpoint</code>, and it thawed modules that were then discarded.
+  Fixed; trainable parameters now correctly drop 104M &rarr; 19M. And <code>scipy</code> was
+  missing, which makes any pocket extraction die on import.</p>
+</div>
+
+<h2 class="sec">My four tasks</h2>
+
+<div class="task done">
+  <h3><span class="t">1. Can the molecule-only decoder load into the protein pipeline?</span><span class="pill ok">Answered</span></h3>
+  <p>Mechanically yes, but not directly. The decoder is identical &mdash; 242 tensors, same
+  names, same shapes. The encoder is not: ours is missing 20 tensors a protein run needs
+  and has 16 it does not want, because <code>--dist-attn</code> <em>replaces</em> self-attention
+  rather than adding to it. <code>merge_checkpoint.py</code> grafts it and proves the result
+  loads <code>strict=True</code>.</p>
+  <p class="ev">In practice we no longer need this, because starting from the released
+  checkpoint means the architecture already matches. Kept as an ablation tool.</p>
+</div>
+
+<div class="task done">
+  <h3><span class="t">2. Re-enable encoder, coordinates, cross-attention</span><span class="pill ok">Done</span></h3>
+  <p>Recipe read off the released checkpoint's stored args rather than guessed:
+  <code>--use-src-coord --dist-attn --move-to-origin --random-rotation --vae --vae-beta
+  0.1</code>. Verified live: moving the pocket 25&nbsp;&Aring; changes the output logits by 5.9,
+  so coordinates genuinely reach the decoder.</p>
+  <p class="ev">Separately confirmed the released model gives genuinely pocket-specific
+  chemistry &mdash; 20 distinct molecules per pocket across three pockets, only one shared.</p>
+</div>
+
+<div class="task done">
+  <h3><span class="t">3. Define the receptor-ligand input format</span><span class="pill ok">Done</span></h3>
+  <p><code>pipeline/RECEPTOR_FORMAT.md</code>. The headline is a scope reduction:
+  <strong>TamGen never reads ligand 3D coordinates.</strong> The released model was trained with
+  <code>use_tgt_coord=False</code> and no dataset populates it. Ligands enter as SMILES only, so
+  docking and conformer generation are not needed to feed the model.</p>
+  <p>Per pair we need exactly three things: an mmCIF structure, one pocket centre, and a
+  SMILES string.</p>
+</div>
+
+<div class="task open">
+  <h3><span class="t">4. Coordinate with Tiffany on structural data</span><span class="pill mid">One open question</span></h3>
+  <p>Spec and fill-in template are ready. The open piece is factual and not mine to answer
+  from here: <strong>does an experimental human sweet-receptor structure exist?</strong> My
+  environment had no network access, so the <code>9NLB</code> lead is unverified.</p>
+  <p class="ev">It forks the plan. An experimental structure hands us a real pocket centre
+  for free; without one we use AlphaFold models of TAS1R2 (Q8TE23) and TAS1R3 (Q7RTX0) and
+  report a predicted pocket as a caveat.</p>
+</div>
+
+<h2 class="sec">What I need from each of you</h2>
+<div class="asks">
+  <div class="ask">
+    <h4>Tiffany &mdash; it got smaller</h4>
+    <ul>
+      <li><strong>No docking, no conformers, no bound poses.</strong> The model discards them.</li>
+      <li>SMILES for the 5&ndash;10 binders, with evidence tier per compound.</li>
+      <li>One pocket centre. A list of binding-site <em>residue numbers</em> is enough.</li>
+      <li>The receptor as <strong>mmCIF</strong>, lowercase filename. Not <code>.pdb</code>.</li>
+    </ul>
+  </div>
+  <div class="ask">
+    <h4>Selin</h4>
+    <ul>
+      <li>Unchanged &mdash; the shortlist with evidence source and strength feeds the SMILES
+        column directly.</li>
+      <li>Binding-site residue numbers from the mutagenesis literature double as our pocket
+        definition, so they are worth capturing.</li>
+    </ul>
+  </div>
+  <div class="ask">
+    <h4>Quinn</h4>
+    <ul>
+      <li>This week's molecule-only output is degenerate &mdash; NP score and diversity on it
+        will not mean anything. Worth not spending time on.</li>
+      <li>Please put <strong>validity first</strong> in the scorecard. It is the metric that
+        catches this class of failure.</li>
+      <li>Falling validation loss did not predict the collapse. <code>sanity_check.py</code> does.</li>
+    </ul>
+  </div>
+  <div class="ask">
+    <h4>Anyone with a browser</h4>
+    <ul>
+      <li>Check RCSB for a human TAS1R2/TAS1R3 structure and confirm or kill
+        <code>9NLB</code>. Two minutes, and it forks our plan.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 class="sec">Where this leaves the week</h2>
+<p class="sec-note">The pocket work is done and the blocker I found is fixed. Two things
+can now run in parallel.</p>
+
+<div class="task done">
+  <h3><span class="t">Generate against the sweet receptor</span><span class="pill ok">Unblocked</span></h3>
+  <p>Needs only Tiffany's structure and a pocket centre. Produces molecules for a real
+  receptor using weights that score ~95% validity.</p>
+</div>
+
+<div class="task done">
+  <h3><span class="t">Re-run the natural-product fine-tune, properly initialised</span><span class="pill ok">Ready</span></h3>
+  <p>Full dataset on GPU, starting from the released checkpoint, with
+  <code>sanity_check.py</code> before and after. This is the run that actually gives us
+  natural-product character on top of working chemistry.</p>
+</div>
+
+<div class="flag">
+  <h4>One correction before the final deck</h4>
+  <p>The slide says the baseline was 10 epochs on CPU. The log shows <strong>three</strong>, and
+  loss was still falling when it stopped. Small thing, but it is the kind of number a client
+  checks.</p>
+</div>
+
+<footer>
+  <span>Scripts, spec and findings in <code>pipeline/</code> and <code>CLAUDE.md</code></span>
+  <span>MIT Consulting Group</span>
+</footer>
+
+</div>
+</body>
+</html>

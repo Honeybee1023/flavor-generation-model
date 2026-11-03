@@ -1,0 +1,17 @@
+pdb_id,center_x,center_y,center_z,smiles,split,evidence,source
+# Fill one row per receptor-ligand pair, then delete these comment lines.
+#
+# pdb_id    4-char PDB code, OR the lowercase stem of a .cif file in receptor/structures/
+#           (the code lowercases this, so name files e.g. tas1r2.cif, not TAS1R2.cif)
+# center_*  pocket centre in that structure's frame, Angstroms.
+#           Get it with: python pipeline/pocket_center.py receptor/structures/<f>.cif --ligand <CODE> --csv
+#           or, with no bound ligand:  ... --residues A:147,A:302,A:303 --csv
+# smiles    the binder. SMILES only. No 3D, no docked pose -- TamGen never reads
+#           ligand coordinates. See pipeline/RECEPTOR_FORMAT.md.
+# split     train | valid | test, or leave blank for an automatic 90/5/5
+# evidence  experimental | functional-assay | predicted   <- ours, not TamGen's; the
+# source    DOI, PDB ID or database accession                  builder ignores both,
+#                                                              they travel to -info.csv
+#
+# Example row (delete):
+# 7vh8,-18.764,17.150,-25.144,CC(C)(C)[C@H](NC(=O)C(F)(F)F)C(=O)N1C[C@H]2[C@@H]([C@H]1C(=O)N[C@H](C=N)C[C@@H]1CCNC1=O)C2(C)C,train,experimental,PDB:7VH8

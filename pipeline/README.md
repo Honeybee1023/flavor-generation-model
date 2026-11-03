@@ -65,14 +65,58 @@ There is no protein pocket, so these must not be passed:
   `forward() missing 1 required positional argument: 'mask'`, which points nowhere useful.
 - `--move-to-origin`, `--random-rotation` — geometric normalisation, meaningless here
 
+## Always check generated validity, never loss alone
+
+```bash
+.venv/bin/python pipeline/sanity_check.py --ckpt molonly/ckpt/checkpoint_best.pt --data molonly/bin
+```
+
+Run it before and after every training run. A TamGen run can train happily, report a
+falling validation loss, and generate 0% valid molecules — that is exactly what happened
+to our first molecule-only run. Validation perplexity improved every epoch
+(3.94 → 3.80 → 3.67) while the model was emitting carbon chains, because perplexity is
+measured with the correct answer fed in one token at a time.
+
+`sanity_check.py` fails loudly on the signatures: low validity, length pinned at the cap,
+output collapsed to one repeated motif.
+
+## Stage 2: pocket conditioning
+
+See `pipeline/RECEPTOR_FORMAT.md` for the input spec and CLAUDE.md for the findings.
+
+```bash
+# molecule-only, but in the pocket-conditioned architecture (1-residue dummy pocket)
+.venv/bin/python pipeline/prepare_molonly_pocket.py -o molonly_pocket --max-n 25000
+DATA=molonly_pocket/bin bash pipeline/train_protein.sh --fp16
+
+# a real receptor: structures + pocket centres + binder SMILES
+.venv/bin/python pipeline/pocket_center.py receptor/structures/x.cif --ligand ABC --csv
+.venv/bin/python pipeline/prepare_receptor.py receptor/pairs.csv -o receptor \
+    --pdb-path receptor/structures --threshold 10
+DATA=receptor/bin bash pipeline/train_protein.sh --fp16
+CKPT=receptor/ckpt/checkpoint_best.pt bash pipeline/generate_protein.sh
+```
+
+Both default to initialising from `checkpoints/crossdock_pdb_A10/checkpoint_best.pt`,
+**not** from `gpt_model/`. That is deliberate — see the warning above.
+
 ## What's verified
 - data prep: column sniffing, header detection, RDKit validation, InChIKey dedup, salt removal
 - binarize: 0.0% unknown tokens
-- train: loss falls, checkpoints save
+- pocket extraction: reproduces upstream's own published centre for 7vh8 to four decimals
+- pocket conditioning: coordinates reach the decoder (moving the pocket 25 Å shifts the
+  logits by 5.9), training runs, generation is pocket-specific
 - generate: runs, writes output
 - evaluate: validity / uniqueness / novelty / internal diversity / NP score, and it
   survives a run that produces zero valid molecules
 
-## What is NOT verified
-Anything involving the real pretrained checkpoint — it has never been downloaded.
-Until it is, every number this pipeline produces comes from random weights and means nothing.
+## Known trap: do not initialise from `gpt_model/` with the default flags
+
+The pretrained GPT was trained with a different decoder architecture than `train.sh`
+builds — pre-norm vs post-norm, gelu vs relu, positional embeddings on vs off. Every
+parameter name matches, so loading succeeds silently and the weights land in the wrong
+network. Measured at step 0, with no training at all: **0% valid**. Matching the
+architecture gives **100%**.
+
+Either start from the released protein checkpoint (recommended, see Stage 2), or pass
+`GPT_ARCH=1` to `train.sh`. Full detail in CLAUDE.md.

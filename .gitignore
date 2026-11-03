@@ -25,3 +25,11 @@ Thumbs.db
 
 # Internal docs
 START_HERE.md
+
+# Receptor-conditioned runs (large; regenerate with pipeline/prepare_receptor.py)
+receptor/structures/
+receptor/src/
+receptor/bin/
+receptor/ckpt/
+receptor/*.log
+receptor/pairs.csv

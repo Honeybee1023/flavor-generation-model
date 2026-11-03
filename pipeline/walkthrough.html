@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five Steps, Line by Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout idea: one narrow reading column; each code excerpt sits beside the plain-English note that explains it */
+  --maroon:#7d1a2d;
+  --maroon-deep:#55101d;
+  --blush:#f3e2e4;
+  --paper:#ffffff;
+  --canvas:#f8f6f5;
+  --ink:#2b2d2f;
+  --muted:#6d6866;
+  --rule:#e5dedc;
+  --code-bg:#faf7f6;
+  --code-ink:#39353a;
+  --code-comment:#8d8683;
+  --code-flag:#8e2238;
+  --code-str:#1f6b63;
+  --display:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --body:'Source Sans 3','Helvetica Neue',Arial,sans-serif;
+  --mono:'IBM Plex Mono','SFMono-Regular',Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --maroon:#e1889a;
+    --maroon-deep:#f0b3bf;
+    --blush:#3a1b22;
+    --paper:#1b1a1c;
+    --canvas:#141315;
+    --ink:#eceaea;
+    --muted:#a7a09e;
+    --rule:#332f31;
+    --code-bg:#201e21;
+    --code-ink:#e3dfe2;
+    --code-comment:#938b8c;
+    --code-flag:#e9909f;
+    --code-str:#79c7bb;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --maroon:#e1889a;
+  --maroon-deep:#f0b3bf;
+  --blush:#3a1b22;
+  --paper:#1b1a1c;
+  --canvas:#141315;
+  --ink:#eceaea;
+  --muted:#a7a09e;
+  --rule:#332f31;
+  --code-bg:#201e21;
+  --code-ink:#e3dfe2;
+  --code-comment:#938b8c;
+  --code-flag:#e9909f;
+  --code-str:#79c7bb;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--canvas);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:17px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 80px;}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0;}
+a{color:var(--maroon);}
+
+/* ---------- masthead ---------- */
+.mast{padding:56px 0 28px;border-bottom:3px solid var(--maroon);}
+.eyebrow{
+  font-family:var(--display);font-weight:600;font-size:12px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--maroon);margin-bottom:14px;
+}
+h1{font-size:clamp(32px,5.2vw,52px);line-height:1.08;font-weight:700;letter-spacing:-.015em;}
+.mast p{max-width:62ch;color:var(--muted);font-size:19px;margin:18px 0 0;}
+
+/* ---------- chevron strip ---------- */
+.strip{display:flex;flex-wrap:wrap;gap:4px;margin:34px 0 10px;}
+.chev{
+  flex:1 1 160px;min-width:150px;text-decoration:none;color:#fff;
+  padding:13px 16px 14px 20px;position:relative;
+  font-family:var(--display);font-weight:600;font-size:15px;
+  clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);
+  display:block;
+}
+.chev span{display:block;font-size:11px;letter-spacing:.12em;opacity:.82;font-weight:500;}
+.chev:nth-child(1){background:#9c9896;}
+.chev:nth-child(2){background:#c08d96;}
+.chev:nth-child(3){background:#b05567;}
+.chev:nth-child(4){background:#8e2238;}
+.chev:nth-child(5){background:#5f1223;}
+.chev:focus-visible{outline:3px solid var(--ink);outline-offset:2px;}
+
+/* ---------- orientation box ---------- */
+.primer{
+  background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--maroon);
+  padding:22px 26px;margin:30px 0 10px;
+}
+.primer h3{font-size:17px;margin-bottom:8px;}
+.primer p{margin:0 0 12px;max-width:68ch;}
+.primer p:last-child{margin-bottom:0;}
+.smiles{
+  font-family:var(--mono);font-size:14px;background:var(--code-bg);
+  border:1px solid var(--rule);padding:3px 7px;white-space:nowrap;
+}
+
+/* ---------- step ---------- */
+.step{margin-top:64px;scroll-margin-top:16px;}
+.step-head{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:14px;}
+.num{
+  font-family:var(--display);font-weight:700;font-size:15px;color:#fff;background:var(--maroon);
+  width:34px;height:34px;flex:0 0 34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;align-self:center;
+}
+:root[data-theme="dark"] .num,
+:root:not([data-theme="light"]) .num{color:#1b1a1c;}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .num{color:#fff;}}
+.step-head h2{font-size:30px;font-weight:700;letter-spacing:-.01em;}
+.step-head .file{
+  font-family:var(--mono);font-size:14px;color:var(--maroon);margin-left:auto;
+  align-self:center;white-space:nowrap;
+}
+.lede{font-size:19px;max-width:68ch;margin:18px 0 0;}
+
+/* ---------- in / out ---------- */
+.io{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:22px 0 4px;}
+.io-card{
+  flex:1 1 240px;background:var(--paper);border:1px solid var(--rule);padding:14px 16px;
+}
+.io-card h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.io-card code{font-family:var(--mono);font-size:13.5px;color:var(--ink);display:block;line-height:1.75;}
+.io-arrow{display:flex;align-items:center;color:var(--maroon);font-size:22px;padding:0 2px;}
+
+/* ---------- run command ---------- */
+.run{
+  background:var(--maroon-deep);color:#fff;font-family:var(--mono);font-size:13.5px;
+  padding:14px 18px;margin:22px 0 0;overflow-x:auto;line-height:1.75;
+}
+:root[data-theme="dark"] .run,
+:root:not([data-theme="light"]) .run{background:#2c1a1f;color:var(--code-ink);}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .run{background:var(--maroon-deep);color:#fff;}}
+.run .lbl{
+  display:block;font-family:var(--display);font-size:10.5px;letter-spacing:.14em;
+  text-transform:uppercase;opacity:.65;margin-bottom:6px;
+}
+
+/* ---------- walkthrough rows ---------- */
+.walk{margin-top:26px;display:flex;flex-direction:column;gap:2px;}
+.row{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:0;background:var(--paper);border:1px solid var(--rule);
+}
+.row + .row{border-top:none;}
+.code{
+  background:var(--code-bg);border-right:1px solid var(--rule);
+  padding:18px 20px;overflow-x:auto;
+}
+pre{margin:0;font-family:var(--mono);font-size:13.5px;line-height:1.7;color:var(--code-ink);white-space:pre;}
+.cm{color:var(--code-comment);font-style:italic;}
+.fl{color:var(--code-flag);font-weight:500;}
+.st{color:var(--code-str);}
+.note{padding:18px 22px;min-width:0;}
+.note h4{
+  font-size:15.5px;font-weight:600;margin-bottom:6px;display:flex;align-items:baseline;gap:9px;
+}
+.tag{
+  font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:.1em;
+  color:#fff;background:var(--maroon);padding:2px 7px;flex:0 0 auto;position:relative;top:-1px;
+}
+:root[data-theme="dark"] .tag,
+:root:not([data-theme="light"]) .tag{color:#1b1a1c;}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .tag{color:#fff;}}
+.note p{margin:0;color:var(--ink);font-size:16px;}
+.note p + p{margin-top:9px;}
+.note em{color:var(--muted);font-style:italic;}
+.note .why{
+  display:block;margin-top:10px;padding-top:9px;border-top:1px dashed var(--rule);
+  font-size:14.5px;color:var(--muted);
+}
+.note .why b{font-family:var(--display);font-weight:600;color:var(--maroon);letter-spacing:.03em;}
+
+/* ---------- callout ---------- */
+.flag{
+  background:var(--blush);border:1px solid var(--rule);padding:16px 20px;margin-top:22px;
+}
+.flag h4{font-size:15px;margin-bottom:6px;color:var(--maroon-deep);}
+:root[data-theme="dark"] .flag h4,
+:root:not([data-theme="light"]) .flag h4{color:var(--maroon-deep);}
+.flag p{margin:0;font-size:16px;}
+
+/* ---------- glossary ---------- */
+.gloss{margin-top:72px;border-top:3px solid var(--maroon);padding-top:30px;}
+.gloss h2{font-size:26px;margin-bottom:18px;}
+.gloss dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px 30px;margin:0;}
+.gloss div{background:var(--paper);border:1px solid var(--rule);padding:14px 17px;}
+.gloss dt{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--maroon);margin-bottom:5px;}
+.gloss dd{margin:0;font-size:15.5px;color:var(--ink);}
+
+footer{
+  margin-top:60px;border-top:1px solid var(--rule);padding-top:18px;
+  color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
+}
+
+@media (max-width:760px){
+  body{font-size:16px;}
+  .row{grid-template-columns:1fr;}
+  .code{border-right:none;border-bottom:1px solid var(--rule);}
+  .step-head{flex-wrap:wrap;}
+  .step-head .file{margin-left:0;flex-basis:100%;}
+  .io-arrow{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow">TamGen &middot; molecule-only pipeline</div>
+  <h1>Five steps, line by line</h1>
+  <p>Raw chemistry data goes in one end; scored, never-before-seen molecules come out the other. Here is every step, with the actual code and a plain-English note on what each part does. No chemistry or coding background assumed.</p>
+
+  <nav class="strip">
+    <a class="chev" href="#step-1"><span>STEP 1</span>Prepare</a>
+    <a class="chev" href="#step-2"><span>STEP 2</span>Binarize</a>
+    <a class="chev" href="#step-3"><span>STEP 3</span>Train</a>
+    <a class="chev" href="#step-4"><span>STEP 4</span>Generate</a>
+    <a class="chev" href="#step-5"><span>STEP 5</span>Evaluate</a>
+  </nav>
+</header>
+
+<section class="primer">
+  <h3>One thing to know before the code</h3>
+  <p>A molecule is written as a <strong>SMILES</strong> string: a line of text where letters are atoms and brackets are branches. Caffeine is <span class="smiles">CN1C=NC2=C1C(=O)N(C)C(=O)N2C</span>. That is the whole trick behind this project. If a molecule is just text, then a model that writes text can write molecules.</p>
+  <p>So the pipeline is a language pipeline wearing a lab coat: clean up the text, number it, train a writer on it, let the writer produce new lines, then check whether those lines describe real chemistry.</p>
+</section>
+
+<!-- ============ STEP 1 ============ -->
+<section class="step" id="step-1">
+  <div class="step-head">
+    <span class="num">1</span>
+    <h2>Prepare</h2>
+    <span class="file">pipeline/prepare_data.py</span>
+  </div>
+  <p class="lede">Take a messy download of molecules and turn it into clean, deduplicated, split-up training text. Garbage in this step is garbage everywhere downstream, so it is deliberately strict.</p>
+
+  <div class="io">
+    <div class="io-card"><h4>Goes in</h4><code>COCONUT.smi &mdash; one molecule per line,<br>possibly with junk, repeats, and extra columns</code></div>
+    <div class="io-arrow">&rarr;</div>
+    <div class="io-card"><h4>Comes out</h4><code>train/valid/test.m1 &mdash; the molecules<br>train/valid/test.tg &mdash; the placeholder<br>train_smiles.txt &mdash; the memory check</code></div>
+  </div>
+
+  <div class="run"><span class="lbl">How it is run</span>python pipeline/prepare_data.py INPUT.smi -o molonly --max-n 25000</div>
+
+  <div class="walk">
+
+    <div class="row">
+      <div class="code"><pre>delim, col, ncol, header = sniff(a.input)
+<span class="cm"># detected: 2 column(s), delimiter='\t',
+# SMILES in column 0, header=True</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">A</span>Work out the file's shape first</h4>
+        <p>Chemistry databases all export slightly differently: tabs or commas, molecule in the first column or the third, sometimes a title row. Instead of making you specify it, the script reads the first 50 lines and tries to parse each column as a molecule. Whichever column parses most often is the molecule column.</p>
+        <span class="why"><b>Why it matters</b> &mdash; you can hand it a file from anywhere and it just works.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>m = Chem.MolFromSmiles(smi)
+<span class="fl">if</span> m <span class="fl">is None</span>: stats[<span class="st">'unparseable'</span>] += 1; <span class="fl">continue</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">B</span>Throw out anything that isn't a real molecule</h4>
+        <p>RDKit is a chemistry library. Handing it a SMILES string is like handing a sentence to a grammar checker: if the text does not describe a chemically possible structure, it hands back nothing, and the line is dropped.</p>
+        <span class="why"><b>Why it matters</b> &mdash; the model copies whatever it is shown. Show it nonsense and it learns to write nonsense.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">if</span> <span class="st">'.'</span> <span class="fl">in</span> Chem.MolToSmiles(m):
+    stats[<span class="st">'salt_or_mixture'</span>] += 1; <span class="fl">continue</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">C</span>Drop mixtures and salts</h4>
+        <p>A full stop inside a SMILES string means "and also": two separate pieces packaged together, like a drug paired with its sodium salt. We want one molecule per line, so anything containing a full stop is removed.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>key = inchi.MolToInchiKey(m)
+<span class="fl">if</span> key <span class="fl">in</span> seen: stats[<span class="st">'duplicate'</span>] += 1; <span class="fl">continue</span>
+seen.add(key)
+kept.append(Chem.MolToSmiles(m))</pre></div>
+      <div class="note">
+        <h4><span class="tag">D</span>Remove repeats by structure, not by spelling</h4>
+        <p>The same molecule can be spelled many different ways in SMILES, the way the same address can be written with or without abbreviations. An <em>InChIKey</em> is a fingerprint computed from the structure itself, so two different spellings of one molecule produce the same key and the repeat is caught.</p>
+        <p>Survivors are stored in RDKit's single <em>canonical</em> spelling, so the training file is internally consistent.</p>
+        <span class="why"><b>Why it matters</b> &mdash; duplicates would let the model score well simply by memorising the same molecule many times.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>random.seed(a.seed); random.shuffle(kept)
+<span class="fl">if</span> a.max_n <span class="fl">and</span> len(kept) &gt; a.max_n:
+    kept = kept[:a.max_n]
+
+sp = {<span class="st">'train'</span>: kept[:int(.9*n)],
+      <span class="st">'valid'</span>: kept[int(.9*n):int(.95*n)],
+      <span class="st">'test'</span>:  kept[int(.95*n):]}</pre></div>
+      <div class="note">
+        <h4><span class="tag">E</span>Shuffle, then cut into three piles</h4>
+        <p><strong>Train (90%)</strong> is what the model studies. <strong>Valid (5%)</strong> is checked during training to see whether it is actually improving. <strong>Test (5%)</strong> is held back entirely and used at the end.</p>
+        <p>The shuffle is seeded, meaning the "random" order is reproducible: run it again tomorrow and you get exactly the same three piles.</p>
+        <span class="why"><b>Why it matters</b> &mdash; grading a model on molecules it studied is like marking an exam the student wrote. The split keeps the grading honest.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">with</span> open(out/<span class="st">f'{name}.m1'</span>,<span class="st">'w'</span>) <span class="fl">as</span> fm, \
+     open(out/<span class="st">f'{name}.tg'</span>,<span class="st">'w'</span>) <span class="fl">as</span> ft:
+    <span class="fl">for</span> s <span class="fl">in</span> items:
+        fm.write(tokenize_smiles(s)+<span class="st">'\n'</span>)
+        ft.write(<span class="st">'A\n'</span>)</pre></div>
+      <div class="note">
+        <h4><span class="tag">F</span>Split each molecule into tokens, and write the placeholder</h4>
+        <p><code>tokenize_smiles</code> puts spaces between the chemical pieces, so <span class="smiles">CC(=O)O</span> becomes <span class="smiles">C C ( = O ) O</span>. These are the model's equivalent of words.</p>
+        <p>The second file, <code>.tg</code>, is where a protein pocket would normally go. This project has no protein target, so every line is just the letter <code>A</code>. The model's protein-reading half still expects an input; it is fed a blank one.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>(Path(a.outdir)/<span class="st">'train_smiles.txt'</span>).write_text(
+    <span class="st">'\n'</span>.join(sp[<span class="st">'train'</span>])+<span class="st">'\n'</span>)</pre></div>
+      <div class="note">
+        <h4><span class="tag">G</span>Save a copy of the training set for later</h4>
+        <p>Step 5 needs to know exactly which molecules the model saw, in order to tell genuinely new output from regurgitated training data. That list is written out here, while we have it.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ STEP 2 ============ -->
+<section class="step" id="step-2">
+  <div class="step-head">
+    <span class="num">2</span>
+    <h2>Binarize</h2>
+    <span class="file">preprocess.py</span>
+  </div>
+  <p class="lede">Convert the human-readable text files into the numbered format the training machinery actually reads. Nothing is decided here; it is a format change.</p>
+
+  <div class="io">
+    <div class="io-card"><h4>Goes in</h4><code>molonly/src/*.m1 and *.tg<br>dict/dict.m1.txt, dict/dict.tg.txt</code></div>
+    <div class="io-arrow">&rarr;</div>
+    <div class="io-card"><h4>Comes out</h4><code>molonly/bin/*.bin &mdash; the numbers<br>molonly/bin/*.idx &mdash; where each line starts</code></div>
+  </div>
+
+  <div class="run"><span class="lbl">How it is run</span>python preprocess.py -s tg -t m1 --workers 4 \
+  --trainpref molonly/src/train --validpref molonly/src/valid \
+  --testpref molonly/src/test --destdir molonly/bin \
+  --srcdict dict/dict.tg.txt --tgtdict dict/dict.m1.txt</div>
+
+  <div class="walk">
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">-s</span> tg   <span class="cm"># source  = the protein side (all 'A' here)</span>
+<span class="fl">-t</span> m1   <span class="cm"># target  = the molecule to write</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">A</span>Source and target</h4>
+        <p>The whole setup is borrowed from machine translation, where a model reads one language and writes another. Here the "input language" is the protein pocket and the "output language" is the molecule. With no protein, the model is effectively translating from a blank page into chemistry.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">--srcdict</span> dict/dict.tg.txt
+<span class="fl">--tgtdict</span> dict/dict.m1.txt
+
+<span class="cm"># dict.m1.txt, first lines:
+#   c 98157582
+#   C 92021480
+#   ( 46173765</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">B</span>Reuse the original model's vocabulary &mdash; this one is critical</h4>
+        <p>A dictionary file is a numbered list of every chemical token, ordered by how often it appeared in the original training data. Token <code>c</code> is number 4, <code>C</code> is number 5, and so on.</p>
+        <p>We pass in the dictionaries that came with the pretrained model rather than building fresh ones from our data. If we built our own, our number 5 would mean something different from the pretrained model's number 5, and everything it already knows would be scrambled.</p>
+        <span class="why"><b>Why it matters</b> &mdash; this is the handshake that lets our data meet a model trained by someone else on millions of molecules.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>Binarizer.binarize(filename, vocab, consumer,
+                   append_eos=<span class="fl">True</span>)
+<span class="cm"># writes train.tg-m1.m1.bin  +  .idx</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">C</span>Text becomes numbers on disk</h4>
+        <p>Every token is looked up in the dictionary and replaced by its number, then written as raw binary. An end-of-sentence marker is appended to each molecule so the model knows where one stops.</p>
+        <p>The companion <code>.idx</code> file records where each molecule begins, so any line can be fetched instantly without reading the file from the top.</p>
+        <span class="why"><b>Why it matters</b> &mdash; during training this data is read millions of times. Reading numbers is far faster than parsing text.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">--workers</span> 4</pre></div>
+      <div class="note">
+        <h4><span class="tag">D</span>Four files at once</h4>
+        <p>The conversion is split across 4 processor cores working in parallel. Purely a speed setting, with no effect on the result.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ STEP 3 ============ -->
+<section class="step" id="step-3">
+  <div class="step-head">
+    <span class="num">3</span>
+    <h2>Train</h2>
+    <span class="file">pipeline/train.sh</span>
+  </div>
+  <p class="lede">Take a model that already knows general chemistry and nudge it toward natural products. This is fine-tuning, not teaching from scratch.</p>
+
+  <div class="io">
+    <div class="io-card"><h4>Goes in</h4><code>molonly/bin &mdash; the numbered data<br>gpt_model/checkpoint_best.pt &mdash; the<br>pretrained molecule writer (111M settings)</code></div>
+    <div class="io-arrow">&rarr;</div>
+    <div class="io-card"><h4>Comes out</h4><code>molonly/ckpt/checkpoint_best.pt<br>molonly/ckpt.log &mdash; the training diary</code></div>
+  </div>
+
+  <div class="run"><span class="lbl">How it is run</span>EPOCHS=10 bash pipeline/train.sh --fp16     <span class="cm"># --cpu if there is no GPU</span></div>
+
+  <div class="walk">
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">if</span> [ -f <span class="st">"$GPT"</span> ]; <span class="fl">then</span>
+  GPT_ARG=(<span class="fl">--pretrained-gpt-checkpoint</span> <span class="st">"$GPT"</span>)
+<span class="fl">else</span>
+  <span class="fl">echo</span> <span class="st">"WARNING: $GPT not found - training from
+        random weights. Output will be meaningless."</span>
+<span class="fl">fi</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">A</span>Start from a model that already knows chemistry</h4>
+        <p>The pretrained checkpoint is a file of 111 million learned numbers, produced by training on millions of molecules. Roughly 94% of those numbers sit in the half that writes molecules.</p>
+        <p>We start there and adjust, rather than starting from random numbers. A student who already knows chemistry needs a short course on natural products; a student who knows nothing needs years.</p>
+        <span class="why"><b>Why the loud warning</b> &mdash; if the file is missing, training still runs and still produces a checkpoint. It will simply be worthless. The warning stops that failure from passing silently.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="cm"># REMOVED vs the stock scripts, because there
+# is no pocket:
+#   --use-src-coord  (no coordinate files exist)
+#   --dist-attn      (MUST go)
+#   --move-to-origin --random-rotation</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">B</span>Four settings deliberately deleted</h4>
+        <p>The original TamGen reads a protein's 3D shape, so it has settings for handling coordinates: recentre them, rotate them randomly, measure distances between them. With no protein, all four are meaningless.</p>
+        <p><code>--dist-attn</code> is worse than meaningless. Left in, it builds machinery that the no-protein path then calls incorrectly, and the resulting error message points nowhere near the real cause. The comment stays in the file so nobody re-adds it.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">--encoder-layers</span> 4  <span class="fl">--encoder-embed-dim</span> 256
+<span class="fl">--decoder-layers</span> 12 <span class="fl">--decoder-embed-dim</span> 768</pre></div>
+      <div class="note">
+        <h4><span class="tag">C</span>The two halves, and their very different sizes</h4>
+        <p>The <strong>encoder</strong> is the protein reader: 4 layers, small. The <strong>decoder</strong> is the molecule writer: 12 layers, three times as wide. That imbalance is the point of this project, since the big half is the half we are using.</p>
+        <p>These numbers must match the pretrained file exactly, the way a replacement part must match the original dimensions.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">--lr</span> 1e-5
+<span class="fl">--lr-scheduler</span> inverse_sqrt_es <span class="fl">--warmup-updates</span> 500</pre></div>
+      <div class="note">
+        <h4><span class="tag">D</span>Adjust very gently</h4>
+        <p>The learning rate is the size of each correction. At <code>1e-5</code> (0.00001) the steps are tiny on purpose: we want to shift the model's taste toward natural products without knocking out the chemistry it already knows.</p>
+        <p>Warmup means the first 500 updates are gentler still, ramping up rather than jolting the model on the first batch.</p>
+        <span class="why"><b>The failure being avoided</b> &mdash; move too fast and the model forgets its general chemistry while chasing our small dataset.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">--criterion</span> label_smoothed_cross_entropy_with_vae
+<span class="fl">--label-smoothing</span> 0.1  <span class="fl">--dropout</span> 0.2  <span class="fl">--vae</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">E</span>The score the model is trying to improve, plus two anti-memorisation dials</h4>
+        <p><em>Cross-entropy</em> is the grade: at every token, how surprised was the model by the correct answer? Training is the process of reducing that surprise.</p>
+        <p><em>Label smoothing</em> withholds full marks even for correct answers, discouraging overconfidence. <em>Dropout</em> switches off 20% of the model at random on each pass, so it cannot lean on any single pathway.</p>
+        <p><em>VAE</em> adds a controlled dose of randomness, which is what later lets the same model produce many different molecules rather than one answer over and over.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">--max-tokens</span> 1024 <span class="fl">--batch-size</span> 32
+<span class="fl">--max-epoch</span> <span class="st">"$EPOCHS"</span> <span class="fl">--save-dir</span> <span class="st">"$SAVE"</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">F</span>How much at a time, and for how long</h4>
+        <p>The model studies 32 molecules per batch. One <strong>epoch</strong> is one complete pass through all 25,000. Ten epochs means ten passes.</p>
+        <p>After each pass the model is scored on the validation pile and a checkpoint is saved, so the best version is kept even if later passes get worse.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="flag">
+    <h4>Where this currently stands</h4>
+    <p>The 10-epoch CPU run exists to prove the pipeline holds together end to end, not to produce good molecules. A 1-epoch GPU test has been completed. Next up: more epochs, tuning the learning rate, and trying <code>--fix-decoder-params</code>, which freezes the molecule writer and trains only the small half.</p>
+  </div>
+</section>
+
+<!-- ============ STEP 4 ============ -->
+<section class="step" id="step-4">
+  <div class="step-head">
+    <span class="num">4</span>
+    <h2>Generate</h2>
+    <span class="file">pipeline/generate.sh</span>
+  </div>
+  <p class="lede">Ask the trained model to write molecules it has never written before, one token at a time.</p>
+
+  <div class="io">
+    <div class="io-card"><h4>Goes in</h4><code>molonly/ckpt/checkpoint_best.pt<br>the held-out test split</code></div>
+    <div class="io-arrow">&rarr;</div>
+    <div class="io-card"><h4>Comes out</h4><code>molonly/gen.log &mdash; candidate molecules,<br>one per H- line, with a confidence score</code></div>
+  </div>
+
+  <div class="run"><span class="lbl">How it is run</span>BEAM=20 bash pipeline/generate.sh</div>
+
+  <div class="walk">
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">--gen-subset</span> test</pre></div>
+      <div class="note">
+        <h4><span class="tag">A</span>Use the pile the model never saw</h4>
+        <p>This is the 5% held back in step 1. Generating from data the model studied would tell us only that it can recite.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">--beam</span> <span class="st">"$BEAM"</span>  <span class="fl">--nbest</span> <span class="st">"$BEAM"</span>   <span class="cm"># both 20</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">B</span>Beam search: keep 20 drafts alive at once</h4>
+        <p>The model writes left to right, picking one chemical token at a time. Rather than committing to the single best next token and hoping, beam search keeps the 20 most promising partial molecules going in parallel at every step, dropping weak ones as it goes.</p>
+        <p><code>--nbest 20</code> says to report all 20 finished candidates, not just the winner.</p>
+        <span class="why"><b>The analogy</b> &mdash; the greedy approach is choosing each turn of a route by what looks best right now. Beam search keeps twenty routes open and compares them at the end.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>BETA=${BETA:-1.0}   <span class="cm"># VAE randomness dial;
+                    # raise for more diverse output</span>
+<span class="fl">--sample-beta</span> <span class="st">"$BETA"</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">C</span>The creativity dial</h4>
+        <p>This controls how much random variation is injected before writing starts. Turn it down and the model plays it safe, producing similar, conservative molecules. Turn it up and output gets more adventurous, with more failures mixed in.</p>
+        <p>It is the single most useful knob for trading reliability against novelty.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">--seed</span> <span class="st">"$SEED"</span>      <span class="cm"># 42</span>
+<span class="fl">--max-len-b</span> 512</pre></div>
+      <div class="note">
+        <h4><span class="tag">D</span>Reproducible, and bounded</h4>
+        <p>The seed fixes the random number generator, so the same command produces the same molecules tomorrow. Essential when comparing two training runs: any difference must come from the training, not from luck.</p>
+        <p>The length cap stops a model that loses the thread from writing a 10,000-character molecule.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>&gt; <span class="st">"$OUT"</span>
+<span class="cm"># H-12  -0.84  C C ( = O ) N c 1 c c c c c 1
+#  ^id   ^score ^the molecule, still in tokens</span></pre></div>
+      <div class="note">
+        <h4><span class="tag">E</span>What the output file looks like</h4>
+        <p>Lines starting with <code>H-</code> are the generated molecules ("hypotheses"). Each carries a confidence score and the molecule in spaced-out token form. Step 5 reads exactly these lines and removes the spaces.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ STEP 5 ============ -->
+<section class="step" id="step-5">
+  <div class="step-head">
+    <span class="num">5</span>
+    <h2>Evaluate</h2>
+    <span class="file">pipeline/evaluate.py</span>
+  </div>
+  <p class="lede">A model will happily produce thousands of lines of text. This step asks the only questions that matter: are they real molecules, are they different from each other, and are they actually new?</p>
+
+  <div class="io">
+    <div class="io-card"><h4>Goes in</h4><code>molonly/gen.log<br>molonly/train_smiles.txt</code></div>
+    <div class="io-arrow">&rarr;</div>
+    <div class="io-card"><h4>Comes out</h4><code>results/summary.csv &mdash; the five metrics<br>results/molecules.csv &mdash; every molecule,<br>with weight, ring count and NP score</code></div>
+  </div>
+
+  <div class="run"><span class="lbl">How it is run</span>python pipeline/evaluate.py molonly/gen.log \
+  --train molonly/train_smiles.txt -o molonly/results</div>
+
+  <div class="walk">
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">if</span> line.startswith(<span class="st">'H-'</span>):
+    p = line.rstrip(<span class="st">'\n'</span>).split(<span class="st">'\t'</span>)
+    <span class="fl">if</span> len(p) &gt;= 3:
+        out.append(p[2].replace(<span class="st">' '</span>, <span class="st">''</span>))</pre></div>
+      <div class="note">
+        <h4><span class="tag">A</span>Pull the molecules out of the log</h4>
+        <p>Keep only the <code>H-</code> lines, take the third column, and delete the spaces to turn tokens back into a normal SMILES string. Everything else in the log is diagnostics.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>m = Chem.MolFromSmiles(s)
+<span class="fl">if</span> m <span class="fl">is None</span>: <span class="fl">continue</span>
+valid.append(m); canon.append(Chem.MolToSmiles(m))</pre></div>
+      <div class="note">
+        <h4><span class="tag">B</span>Metric 1 &mdash; validity</h4>
+        <p>The same chemistry check from step 1, now pointed at the model's output. What fraction of what it wrote describes a molecule that could actually exist?</p>
+        <p>Below roughly 80%, the model has not learned the grammar of chemistry properly.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>uniq = sorted(set(canon))</pre></div>
+      <div class="note">
+        <h4><span class="tag">C</span>Metric 2 &mdash; uniqueness</h4>
+        <p>Every molecule is first rewritten in its canonical spelling, then collapsed into a set, which discards exact repeats. Low uniqueness means the model found a few molecules it likes and keeps producing them.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>novel = [s <span class="fl">for</span> s <span class="fl">in</span> uniq <span class="fl">if</span> s <span class="fl">not in</span> train]</pre></div>
+      <div class="note">
+        <h4><span class="tag">D</span>Metric 3 &mdash; novelty</h4>
+        <p>Compare against the exact training list saved back in step 1. Anything the model saw during training and reproduced does not count as a discovery.</p>
+        <span class="why"><b>Why it matters</b> &mdash; this is the metric that separates a generator from a very elaborate copy machine.</span>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>fps = [AllChem.GetMorganFingerprintAsBitVect(
+         Chem.MolFromSmiles(s), 2, 2048) <span class="fl">for</span> s <span class="fl">in</span> uniq[:1000]]
+<span class="fl">for</span> i <span class="fl">in</span> range(len(fps)):
+    sims = DataStructs.BulkTanimotoSimilarity(fps[i], fps[i+1:])
+    tot += sum(sims); cnt += len(sims)
+div = round(1 - tot/cnt, 3)</pre></div>
+      <div class="note">
+        <h4><span class="tag">E</span>Metric 4 &mdash; internal diversity</h4>
+        <p>A <em>fingerprint</em> is a 2048-slot checklist of structural features a molecule does or does not contain. <em>Tanimoto similarity</em> compares two checklists: 1.0 means identical, 0 means nothing in common.</p>
+        <p>The code compares every pair, averages the similarity, and subtracts from 1. High diversity means the model is exploring; low diversity means it found one shape and stuck to it.</p>
+        <p><em>Capped at the first 1,000 molecules, since comparing every pair gets expensive fast.</em></p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre>fscore = npscorer.readNPModel()
+np_score=round(npscorer.scoreMol(m, fscore), 3)</pre></div>
+      <div class="note">
+        <h4><span class="tag">F</span>Metric 5 &mdash; Natural Product score</h4>
+        <p>Roughly &minus;5 to +5. Positive means the molecule looks structurally like something an organism would make rather than something assembled in a lab: more rings, more oxygen, more intricate three-dimensional arrangements.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="code"><pre><span class="fl">print</span>(<span class="st">"\nNOTE: NP score measures structural
+  resemblance to natural products, not flavour."</span>)</pre></div>
+      <div class="note">
+        <h4><span class="tag">G</span>The warning the script prints to itself</h4>
+        <p>Train on natural products, then measure how much the output resembles natural products, and a good number is close to guaranteed. The caveat is printed on every run so the headline figure is never quoted alone.</p>
+        <span class="why"><b>Always report alongside it</b> &mdash; validity, uniqueness and novelty. Those three are the ones that can go badly.</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section class="gloss">
+  <h2>Every term, in one place</h2>
+  <dl>
+    <div><dt>SMILES</dt><dd>A molecule written as a line of text. Letters are atoms, brackets are branches, numbers mark rings.</dd></div>
+    <div><dt>Token</dt><dd>One chemical piece of a SMILES string. The model's equivalent of a word.</dd></div>
+    <div><dt>RDKit</dt><dd>The chemistry library that checks whether a string describes a possible molecule, and computes its properties.</dd></div>
+    <div><dt>Canonical</dt><dd>The one official spelling of a molecule, so two copies written differently can be recognised as the same thing.</dd></div>
+    <div><dt>InChIKey</dt><dd>A short fingerprint computed from a molecule's structure. Used here to catch duplicates.</dd></div>
+    <div><dt>Checkpoint</dt><dd>A saved file holding every learned number in the model. Loading one restores the model exactly.</dd></div>
+    <div><dt>Fine-tuning</dt><dd>Taking an already-trained model and nudging it toward a narrower task, instead of training from nothing.</dd></div>
+    <div><dt>Epoch</dt><dd>One complete pass through all the training data.</dd></div>
+    <div><dt>Encoder / decoder</dt><dd>The two halves of the model: the part that reads the protein, and the part that writes the molecule.</dd></div>
+    <div><dt>Beam search</dt><dd>Writing a molecule while keeping several promising drafts alive at once, then picking the best finished ones.</dd></div>
+    <div><dt>VAE</dt><dd>The component that adds controlled randomness, so the model can write many different molecules rather than one.</dd></div>
+    <div><dt>Tanimoto similarity</dt><dd>A 0-to-1 score for how structurally alike two molecules are.</dd></div>
+  </dl>
+</section>
+
+<footer>
+  <span>TamGen molecule-only pipeline &middot; code excerpts from <code>pipeline/</code></span>
+  <span>MIT Consulting Group</span>
+</footer>
+
+</div>
+</body>
+</html>

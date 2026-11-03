@@ -8,6 +8,10 @@ uv venv --python 3.9 .venv
 # CPU torch; for GPU use: uv pip install torch==2.3.0 (default wheel is cu121)
 uv pip install --python .venv/bin/python torch==2.3.0 numpy==1.26.4 einops tensorboardX rdkit==2024.3.1
 uv pip install --python .venv/bin/python -e ".[chem]"
+# scipy is needed by the pocket-extraction path (coordinate_utils.binding_site_utils).
+# Molecule-only runs never import it, so it is missing from the [chem] extra; without
+# it, anything that reads a protein structure dies on "No module named 'scipy'".
+uv pip install --python .venv/bin/python scipy==1.13.1
 
 # FIX 1: fairseq/modules/__init__.py imports PointTransformer* which needs torch_geometric
 # + 5 companion packages. TamGen never uses those classes. Removing the imports lets the

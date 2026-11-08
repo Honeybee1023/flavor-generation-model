@@ -76,7 +76,7 @@ One point and a radius, nothing more:
 
 So the pocket is a **ball**, not a surface or a cavity. Place the centre carefully:
 it is the only thing that decides which residues the model sees. Upstream runs both
-10 Å and 12 Å and compares (`customized_example/build_bindata.sh`); we should too.
+10 Å and 12 Å and compares; we should too. Pass `--threshold` to try both.
 
 Typical sizes: on our three test structures, a 10 Å ball gave 26-34 residues. If a
 pocket comes back with very few residues, the centre is probably outside the protein.
@@ -116,6 +116,49 @@ Two things to know about the binary form:
   joined by line index, with no key and no check. `-info.csv` records the mapping so a
   mix-up is detectable after the fact.
 
+## Running it end to end
+
+To get molecules for a pocket you do **not** need to train anything. The released
+checkpoint already reads pockets and scores ~95% validity, so generation works directly.
+
+One-time setup:
+
+```bash
+bash pipeline/setup_env.sh          # builds .venv (Python 3.9)
+```
+
+Then download `checkpoints.zip` from <https://doi.org/10.5281/zenodo.13751391> and unzip
+it into the repo root, so that this file exists:
+
+```
+checkpoints/crossdock_pdb_A10/checkpoint_best.pt
+```
+
+**The checkpoint is not in this repo** — it is ~1.3 GB, so it is gitignored. Nothing will
+run without it, and the error it produces if it is missing is not obvious.
+
+Put your structure at `receptor/structures/<pdb_id>.cif` (lowercase stem, matching the
+`pdb_id` column), then:
+
+```bash
+# 1. pairs.csv + structure -> binarized data
+.venv/bin/python pipeline/prepare_receptor.py receptor/pairs.csv -o receptor \
+    --pdb-path receptor/structures --threshold 10
+
+# 2. generate, straight from the released checkpoint -- no training step
+CKPT=checkpoints/crossdock_pdb_A10/checkpoint_best.pt \
+DATA=receptor/bin OUT=receptor/gen.log BEAM=20 bash pipeline/generate_protein.sh
+
+# 3. score the output
+.venv/bin/python pipeline/evaluate.py receptor/gen.log -o receptor/results
+```
+
+If every row of `pairs.csv` is a pocket you want molecules for, give them all
+`split=test` so none is held back for training.
+
+Fine-tuning on receptor-ligand pairs (`pipeline/train_protein.sh`) is a separate,
+later step, and with only a handful of binders it will change little. Generate first.
+
 ## For the sweet receptor specifically
 
 What we need from the structural side, in priority order:
@@ -129,11 +172,12 @@ What we need from the structural side, in priority order:
 3. **5-10 binder SMILES** with the evidence tier recorded per compound
    (experimental binding / functional assay / predicted only). SMILES alone — no 3D.
 
-Open question, still unsettled: **whether an experimental human TAS1R2/TAS1R3
-structure exists.** It has not been checked against RCSB, so the lead mentioning
-PDB `9NOV` is unverified. This should be confirmed before committing to the
-AlphaFold route, because an experimental structure would be materially better and would
-also hand us a real pocket centre for free.
+On the structure itself: PDB `9NOV` is the entry being used, and a pocket centre has
+been derived from it, so the AlphaFold fallback below is not currently needed. Two
+things are still worth recording alongside any results: which chains the TAS1R2 and
+TAS1R3 subunits correspond to, and whether the centre lands in the Venus flytrap
+domain or the transmembrane site — the receptor has several distinct sweetener sites
+and one centre only covers one of them.
 
 ## Scale caveat
 

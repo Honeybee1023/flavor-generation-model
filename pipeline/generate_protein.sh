@@ -4,8 +4,9 @@
 # Usage:
 #   DATA=receptor/bin CKPT=receptor/ckpt/checkpoint_best.pt bash pipeline/generate_protein.sh
 #
-# Flags follow customized_example/generator-7vh8.sh, which is upstream's own
-# recipe for generating against a single pocket.
+# Flags follow upstream TamGen's own recipe for generating against a single pocket
+# (customized_example/generator-7vh8.sh in the microsoft/TamGen repo, which is not
+# vendored here).
 #
 # --use-src-coord is required HERE as well as at training time. It is read by the
 # task, not the model: without it the task never opens <split>.tg-m1.tg.coord and

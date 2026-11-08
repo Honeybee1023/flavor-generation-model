@@ -14,7 +14,8 @@ so every receptor needs an (x, y, z). This prints the candidates.
     # (the usual case for a receptor we only have an apo or predicted structure for)
     python pipeline/pocket_center.py model.cif --residues A:147,A:302,B:65 --csv
 
-This is a tidied version of customized_example/get_drug_center.py: same arithmetic
+This is a tidied version of upstream TamGen's customized_example/get_drug_center.py
+(not vendored in this repo): same arithmetic
 (mean of heavy-atom coordinates), but it reads the mmCIF columns by name instead of
 by fixed position, so it does not break on files whose column order differs.
 """

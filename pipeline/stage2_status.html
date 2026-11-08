@@ -307,7 +307,8 @@ DATA=molonly_pocket/bin bash pipeline/train_protein.sh --fp16</pre>
   <h3><span class="t">4. Structural data requirements</span><span class="pill mid">One open question</span></h3>
   <p>Spec and fill-in template are ready. One factual question is outstanding:
   <strong>does an experimental human sweet-receptor structure exist?</strong> It could not be
-  checked in an environment without network access, so the <code>9NOV</code> lead is unverified.</p>
+  checked at the time, but <code>9NOV</code> is now the entry in use and a pocket centre has
+  been derived from it.</p>
   <p class="ev">It forks the plan. An experimental structure hands us a real pocket centre
   for free; without one we use AlphaFold models of TAS1R2 (Q8TE23) and TAS1R3 (Q7RTX0) and
   report a predicted pocket as a caveat.</p>
@@ -346,8 +347,9 @@ DATA=molonly_pocket/bin bash pipeline/train_protein.sh --fp16</pre>
   <div class="ask">
     <h4>Structure database lookup</h4>
     <ul>
-      <li>Check RCSB for a human TAS1R2/TAS1R3 structure and confirm or rule out
-        <code>9NOV</code>. Quick to do, and it determines which route below applies.</li>
+      <li>Resolved &mdash; <code>9NOV</code> is in use with a derived pocket centre, so the
+        AlphaFold fallback is not needed. Worth recording which chains map to TAS1R2 and
+        TAS1R3, and which of the receptor's several sweetener sites the centre covers.</li>
     </ul>
   </div>
 </div>

@@ -32,7 +32,7 @@
 #                    bash pipeline/train_protein.sh --fp16
 #                Same architecture end to end, no graft, no mismatch.
 #
-# See CLAUDE.md, "Why the molecule-only stage produced a broken model".
+# See ENGINEERING_NOTES.md, "Why the molecule-only stage produced a broken model".
 # =========================================================================
 #
 # Usage: bash pipeline/train.sh [extra fairseq flags]

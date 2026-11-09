@@ -67,11 +67,20 @@ def main():
         div = round(1 - tot/cnt, 3) if cnt else ''
 
     nps = [r['np_score'] for r in rows]
+    # Fraction carrying at least one ring. Natural-product training sets run ~89%;
+    # a collapsed model emits open chains, so this falls to single digits. It moves
+    # earlier and more legibly than validity, so it is worth reporting next to it.
+    with_ring = sum(1 for r in rows if r['rings'] > 0)
     summary = {
         'generated': len(raw),
         'valid': len(valid),
         'validity_pct': round(100*len(valid)/len(raw), 1),
         'unique_valid': len(uniq),
+        # molecules.csv has ONE ROW PER UNIQUE VALID MOLECULE, not per generated or
+        # per valid one. Stated explicitly because comparing the row count against
+        # 'generated' or 'valid' looks like data loss and is not.
+        'molecules_csv_rows': len(rows),
+        'with_ring_pct': round(100*with_ring/len(rows), 1) if rows else '',
         'uniqueness_pct': round(100*len(uniq)/len(valid), 1) if valid else 0,
         'novel_vs_train': len(novel) if train else 'n/a (no --train given)',
         'novelty_pct': round(100*len(novel)/len(uniq), 1) if train and uniq else 'n/a',
@@ -88,7 +97,9 @@ def main():
         for k,v in summary.items(): w.writerow([k,v])
     print("\n=== summary ===")
     for k,v in summary.items(): print(f"{k:22s} {v}")
-    print(f"\nwrote {out}/molecules.csv ({len(rows)} rows) and {out}/summary.csv")
+    print(f"\nwrote {out}/molecules.csv ({len(rows)} rows = unique valid molecules, "
+          f"deduplicated from {len(valid)} valid of {len(raw)} generated)")
+    print(f"wrote {out}/summary.csv")
     print("\nNOTE: NP score measures structural resemblance to natural products, not flavour.")
 
 if __name__ == '__main__':

@@ -41,6 +41,8 @@ def main():
     ap.add_argument('--min-valid', type=float, default=50.0,
                     help='exit 1 below this %% valid (default %(default)s)')
     ap.add_argument('--cpu', action='store_true')
+    ap.add_argument('--placeholder-pocket', action='store_true',
+                    help='data uses 1-residue placeholder pockets, so skip the ring check')
     a = ap.parse_args()
 
     for p in (a.ckpt, a.data):
@@ -75,11 +77,12 @@ def main():
 
     from rdkit import Chem, RDLogger
     RDLogger.DisableLog('rdApp.*')
-    canonical = []
+    canonical, mols = [], []
     for s in raw:
         m = Chem.MolFromSmiles(s)
         if m is not None:
             canonical.append(Chem.MolToSmiles(m))
+            mols.append(m)
 
     n = len(raw)
     validity = 100.0 * len(canonical) / n
@@ -101,12 +104,24 @@ def main():
     runs = sorted(longest_run(s) for s in raw)
     median_run = runs[len(runs) // 2]
 
+    # Fraction carrying at least one ring. Measured on this repo:
+    #   released checkpoint, real pockets   86.5%
+    #   natural-product training data       88.8%
+    #   our collapsed checkpoint             2.5%
+    # The gap is wide and it shows up in a handful of samples, so it is a cheaper
+    # signal than validity. Note a placeholder pocket (prepare_molonly_pocket.py)
+    # legitimately scores low -- 15.5% measured -- because a 1-residue pocket at the
+    # origin gives the model nothing to shape around. Do not gate on it for those.
+    with_ring = sum(1 for m in mols if m.GetRingInfo().NumRings() > 0)
+    ring_pct = 100.0 * with_ring / len(mols) if mols else 0.0
+
     print()
     print(f'  generated        {n}')
     print(f'  valid            {validity:.1f}%')
     print(f'  unique valid     {unique}')
     print(f'  median length    {median}')
     print(f'  median longest run {median_run}   (real molecules: 6)')
+    print(f'  with ring        {ring_pct:.1f}%   (healthy on real pockets: ~86%)')
     if canonical:
         print(f'  example          {canonical[0][:70]}')
     print()
@@ -118,6 +133,12 @@ def main():
         problems.append(f'median length {median} is at the cap -- output is running away')
     if unique <= 1 and n > 1:
         problems.append('every sample is the same molecule')
+    if ring_pct < 20.0 and not a.placeholder_pocket:
+        problems.append(f'only {ring_pct:.1f}% of molecules contain a ring '
+                        f'(healthy is ~86%) -- output has collapsed to open chains')
+    elif ring_pct < 50.0 and not a.placeholder_pocket:
+        warnings.append(f'only {ring_pct:.1f}% of molecules contain a ring, well below '
+                        f'the ~86% of a healthy run -- watch it')
     if median_run > 15:
         problems.append(f'median longest run is {median_run} -- collapsed to repetition')
     elif median_run > 9:

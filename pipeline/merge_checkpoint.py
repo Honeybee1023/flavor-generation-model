@@ -4,7 +4,7 @@
 STATUS: this is no longer the recommended path. It answers the question "can the
 molecule-only decoder be transplanted?" (yes, mechanically) and remains useful as an
 ablation, but the molecule-only checkpoint it grafts from is itself broken -- see
-CLAUDE.md, "Root cause: the GPT is loaded into the wrong decoder architecture".
+ENGINEERING_NOTES.md, "Root cause: the GPT is loaded into the wrong decoder architecture".
 
 The recommended path initialises from the released protein checkpoint instead, whose
 architecture already matches, so no graft is needed at all:

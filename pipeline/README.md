@@ -1,7 +1,11 @@
-# Molecule-only TamGen pipeline
+# Pipeline
 
-Everything needed to fine-tune TamGen's molecule writer on a SMILES list, with no
-protein pocket. Tested end to end on CPU.
+Everything needed to run the model, in two modes: **molecule-only** (fine-tune the
+molecule writer on a SMILES list, no protein) and **pocket-conditioned** (generate for
+a receptor binding site). Tested end to end on CPU.
+
+Molecule-only came first and the sections below are written in that order, but the
+project is no longer molecule-only — see "Stage 2: pocket conditioning".
 
 ## Terms
 - **SMILES** — a molecule written as a line of text.
@@ -82,7 +86,7 @@ output collapsed to one repeated motif.
 
 ## Stage 2: pocket conditioning
 
-See `pipeline/RECEPTOR_FORMAT.md` for the input spec and CLAUDE.md for the findings.
+See `pipeline/RECEPTOR_FORMAT.md` for the input spec and ENGINEERING_NOTES.md for the findings.
 
 ```bash
 # molecule-only, but in the pocket-conditioned architecture (1-residue dummy pocket)
@@ -119,4 +123,4 @@ network. Measured at step 0, with no training at all: **0% valid**. Matching the
 architecture gives **100%**.
 
 Either start from the released protein checkpoint (recommended, see Stage 2), or pass
-`GPT_ARCH=1` to `train.sh`. Full detail in CLAUDE.md.
+`GPT_ARCH=1` to `train.sh`. Full detail in ENGINEERING_NOTES.md.

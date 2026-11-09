@@ -7,7 +7,7 @@
 # Starts from the released protein checkpoint by default. That checkpoint is already
 # ~95% valid and already has a trained pocket encoder, so there is nothing to graft
 # and no architecture mismatch to recover from. Do NOT point INIT at a GPT-initialised
-# molecule-only checkpoint -- see CLAUDE.md, "Root cause: the GPT is loaded into the
+# molecule-only checkpoint -- see ENGINEERING_NOTES.md, "Root cause: the GPT is loaded into the
 # wrong decoder architecture".
 #
 # Usage:

@@ -4,7 +4,7 @@
 Why this exists
 ---------------
 The original molecule-only path builds a decoder that does not match the pretrained
-GPT (see CLAUDE.md: pre-norm vs post-norm, gelu vs relu, positional embeddings on vs
+GPT (see ENGINEERING_NOTES.md: pre-norm vs post-norm, gelu vs relu, positional embeddings on vs
 off). Loading the GPT into it scrambles the weights, and the resulting model generates
 0% valid molecules before training even starts.
 

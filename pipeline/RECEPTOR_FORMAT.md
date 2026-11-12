@@ -172,12 +172,48 @@ What we need from the structural side, in priority order:
 3. **5-10 binder SMILES** with the evidence tier recorded per compound
    (experimental binding / functional assay / predicted only). SMILES alone — no 3D.
 
-On the structure itself: PDB `9NOV` is the entry being used, and a pocket centre has
-been derived from it, so the AlphaFold fallback below is not currently needed. Two
-things are still worth recording alongside any results: which chains the TAS1R2 and
-TAS1R3 subunits correspond to, and whether the centre lands in the Venus flytrap
-domain or the transmembrane site — the receptor has several distinct sweetener sites
-and one centre only covers one of them.
+On the structure itself: points 1 and 2 are done. `receptor/pairs.sweet_receptor.csv`
+defines five pockets built from three experimental structures, and no AlphaFold fallback
+was needed. Point 3, binder SMILES per pocket, is still open and is the only thing
+blocking a training run.
+
+### The five pockets, and how each centre was obtained
+
+| Pocket | Structure | Residues | How the centre was found | Evidence |
+| --- | --- | --- | --- | --- |
+| TAS1R2 VFT, orthosteric | 9NOV chain A | 36 | centroid of the bound sucralose | experimental |
+| TAS1R2 VFT, orthosteric | 9UTB chain A | 35 | centroid of the bound sucralose | experimental |
+| TAS1R3 VFT, equivalent cleft | 9NOV chain B | 25 | `map_pocket.py`, carried from chain A | predicted |
+| TAS1R3 TMD | 9UTB chain B | 42 | `tmd_pocket.py`, bundle geometry | lining matches the literature |
+| TAS1R2 TMD | 9UTB chain A | 39 | `tmd_pocket.py`, bundle geometry | predicted |
+
+Chain assignment, which the table above depends on: in both 9NOV and 9UTB, **chain A is
+TAS1R2 and chain B is TAS1R3**. This was not taken from the deposition metadata but
+confirmed from the coordinates — the sucralose pocket in chain A contains Tyr103, Asp142
+and Ser144, the TAS1R2 residues the sweetener literature reports, and the same pocket
+appears in both structures independently.
+
+Sucralose is deposited as two linked components rather than one residue (`RRY`, the
+dichloro-fructofuranose, and `RRJ`, the chloro-galactopyranose), so `--ligand` on either
+one alone gives the centroid of half the molecule, about 2.5 Å off. Select both:
+
+```bash
+.venv/bin/python pipeline/pocket_center.py receptor/structures/9nov.cif --residues C:1,C:2 --csv
+```
+
+### On residue numbering
+
+The mutagenesis literature numbers residues by UniProt entry and deposited structures use
+their own scheme, so transplanting published residue numbers into a pocket centre can
+fail silently — you still get a pocket, just not the one you meant. Both tools above
+avoid depending on published numbers at all: one works by sequence alignment, the other
+from geometry.
+
+That makes the agreement a genuine check rather than an assumption, and in 9UTB it holds.
+The TAS1R3 transmembrane pocket found purely from bundle geometry is lined by Gln637,
+Ser640, His641, Phe730 and Leu798 — the residues the literature reports for the
+lactisole/cyclamate site, at the numbers the literature uses. For this structure the two
+numbering schemes coincide. Confirm it again for any new structure rather than assuming.
 
 ## Scale caveat
 
@@ -190,3 +226,67 @@ without it overfitting hard.
 So the realistic plan is: generate against the sweet-receptor pocket using existing
 weights first, and treat fine-tuning on a handful of pairs as an experiment that needs
 its own careful validation split, not as the default.
+
+## Generating for several pockets at once
+
+This needs no code change and no training. Every row of `pairs.csv` is an independent
+(pocket, ligand) pair, so a file with several pockets produces molecules for each of them
+in one run. Pockets may share a structure file — three of the five below come from 9UTB.
+
+```bash
+.venv/bin/python pipeline/prepare_receptor.py receptor/pairs.sweet_receptor.csv \
+    -o receptor --pdb-path receptor/structures --threshold 10
+DATA=receptor/bin CKPT=checkpoints/crossdock_pdb_A10/checkpoint_best.pt \
+    OUT=receptor/gen_seed42.log BEAM=40 SEED=42 bash pipeline/generate_protein.sh --cpu
+```
+
+Measured on the five sweet-receptor pockets, released weights, no fine-tuning, four seeds
+at beam 40 (800 molecules, CPU): **96-99% valid, 94-99% containing a ring** — in the same
+band as the released model on its own benchmark pockets, so real TAS1R pockets are not
+unusual input.
+
+### Measuring whether the pocket mattered
+
+Counting molecules two pockets have in common does **not** answer this, and the number is
+actively misleading. Generation draws a few dozen molecules from an enormous space, so
+two runs rarely coincide whatever the pocket is:
+
+| comparison | mean overlap |
+| --- | --- |
+| same pocket, different seed | 9.7% |
+| different pockets | 7.6% |
+
+The gap is inside the noise (Welch t = 1.9 over 150 comparisons). An early two-seed run
+showed roughly double the overlap for the same pocket and did not survive two more seeds.
+**A low overlap between pockets is not evidence of anything** — it is the expected result
+of sampling, and a model ignoring the pocket entirely would produce it too.
+
+Comparing distributions does answer it. `pipeline/compare_pockets.py` pools the seeds per
+pocket and tests whether molecules generated for the same pocket resemble each other more
+than molecules generated for different ones, over Morgan fingerprints, with the null
+tested directly by shuffling the pocket labels:
+
+```bash
+.venv/bin/python pipeline/compare_pockets.py receptor/src/test-info.csv receptor/gen_seed*.log
+```
+
+Measured: separation `+0.0218` against a shuffled null of `+0.0001 ± 0.0006`, **p = 0.005**.
+The pocket changes the distribution of what is generated.
+
+The direction is chemically coherent, which is the part worth showing someone. Pooling the
+three flytrap pockets against the two transmembrane pockets — polar sugar-binding clefts
+versus lipophilic helical bundles — the molecules differ the way the pockets do:
+
+| | flytrap (n=469) | transmembrane (n=318) | p |
+| --- | --- | --- | --- |
+| logP | 0.77 | 1.10 | 0.006 |
+| TPSA | 116.6 | 106.9 | 0.001 |
+| H-bond donors | 3.86 | 3.40 | 0.0005 |
+
+More lipophilic, less polar molecules for the more lipophilic, less polar sites. This
+agrees with the cross-attention ablation in ENGINEERING_NOTES.md, which reaches the same
+conclusion by a different route.
+
+**None of this is evidence that any molecule binds.** It shows generation responds to
+pocket geometry. Binding is a docking question and taste is an assay question; see the
+caveat in the top-level README.

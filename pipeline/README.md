@@ -85,7 +85,16 @@ prints them). If one epoch is fewer than 500 updates, the best checkpoint was re
 *before the learning rate ever peaked* — the useful learning all happened during warmup,
 and the configured `LR` is too high. Halve `LR` and re-check, rather than adding epochs.
 
-There is no `--patience` flag in this vendored fairseq, so training will not stop itself.
+**Early stopping is already on, but its bar is very low.** `--patience` defaults to 2 and
+is implemented by the `inverse_sqrt_es` scheduler rather than by core fairseq
+(`fairseq/optim/lr_scheduler/inverse_sqrt_es_schedule.py`), which is why it does not
+appear in `fairseq/options.py`. Training halts once validation loss fails to improve for
+`patience + 1` consecutive epochs — the scheduler sets the learning rate to `-inf`, which
+drops it below `--min-lr` and ends the run. "Improve" is a *relative* test: the new loss
+must beat the best by more than 0.01%. That is a low bar, so a run that drifts downward
+by a hair each epoch will never stop on its own. Lower `--patience` to 0 or 1 to make it
+bite sooner.
+
 Set `EPOCHS` deliberately, and run `sanity_check.py` on the result:
 
 ```bash
@@ -95,6 +104,14 @@ Set `EPOCHS` deliberately, and run `sanity_check.py` on the result:
 
 It reports median length, median longest repeated run, and ring fraction, which are the
 three numbers that move when a run has trained too long.
+
+**Do not tune epochs or learning rate on validation loss alone.** Our molecule-only run
+(`molonly_v2/ckpt.log`) is the counter-example: validation loss fell monotonically for all
+ten epochs, 3.957 -> 3.493, so early stopping never fired and every loss-based criterion
+was satisfied. That checkpoint generated **0% valid molecules**. Loss is measured with the
+correct answer fed in one token at a time; it cannot see a model that falls apart when it
+has to write unaided. Any epoch or learning-rate comparison has to be scored by generating
+from each candidate checkpoint, not by reading the loss curve.
 
 ## Flags deliberately removed from the stock `scripts/train.sh`
 There is no protein pocket, so these must not be passed:
@@ -122,6 +139,15 @@ output collapsed to one repeated motif.
 ## Stage 2: pocket conditioning
 
 See `pipeline/RECEPTOR_FORMAT.md` for the input spec and ENGINEERING_NOTES.md for the findings.
+
+Helpers for defining pockets that have no ligand sitting in them:
+
+| Script | Use |
+| --- | --- |
+| `pocket_center.py` | centre from a bound ligand, or from named residues |
+| `map_pocket.py` | carry a known pocket onto a homologous chain by sequence alignment |
+| `tmd_pocket.py` | locate the pocket inside a 7TM bundle from geometry |
+| `compare_pockets.py` | test whether the pocket actually changed the output |
 
 ```bash
 # molecule-only, but in the pocket-conditioned architecture (1-residue dummy pocket)

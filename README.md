@@ -27,8 +27,13 @@ binding pocket so that what it writes is shaped for that pocket.
 Used to give output a natural-product character.
 
 **Pocket-conditioned.** Supply a receptor structure and a pocket centre, and generate
-molecules shaped for that pocket. Multiple pockets are supported: each row of the input
-CSV is an independent (pocket, ligand) pair, and generation is pocket-specific.
+molecules shaped for that pocket. Multiple pockets are supported and need no code change
+or training: each row of the input CSV is an independent (pocket, ligand) pair, and the
+pocket measurably changes what is generated. `receptor/pairs.sweet_receptor.csv` defines
+five sweet-receptor pockets across three structures; see *Generating for several pockets
+at once* in [`pipeline/RECEPTOR_FORMAT.md`](pipeline/RECEPTOR_FORMAT.md) for the evidence
+and for how to measure this correctly — the obvious test, counting molecules two pockets
+share, gives a misleading answer.
 
 ## Quick start
 

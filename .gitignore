@@ -33,3 +33,4 @@ receptor/bin/
 receptor/ckpt/
 receptor/*.log
 receptor/pairs.csv
+!receptor/pairs.sweet_receptor.csv

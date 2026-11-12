@@ -61,6 +61,41 @@ BEAM=20 bash pipeline/generate.sh
 Add `--fix-decoder-params` to `train.sh` to freeze the molecule writer and train only the
 bridge layers — the main defence against memorising a small dataset.
 
+## Choosing epochs and learning rate
+
+`EPOCHS` defaults to 10, but 10 is an upper bound, not a target. On a small fine-tuning
+set the model reaches its best validation loss early and then degrades, and the
+degradation has a visible signature in the generated molecules: median SMILES length
+grows, runs of a single repeated letter get longer, and ring fraction falls. A run where
+median length roughly doubles between the start and the end of training has overfit,
+whatever the final loss says.
+
+Two things follow.
+
+**The best checkpoint is already saved for you.** `checkpoint_best.pt` is written
+whenever validation loss improves (`fairseq/checkpoint_utils.py`), so if validation loss
+bottomed at epoch 1 then `checkpoint_best.pt` *is* epoch 1. Generating from
+`checkpoint_last.pt` instead gives the overfit model. If generation output looks degraded
+after a long run, check which file was passed to `--path` before changing anything else.
+
+**If the best epoch is 1, the learning rate is probably too high for the dataset.** The
+scheduler is `inverse_sqrt_es` with `--warmup-updates 500`, so the learning rate is still
+ramping up for the first 500 updates. Count the updates in one epoch (the training log
+prints them). If one epoch is fewer than 500 updates, the best checkpoint was reached
+*before the learning rate ever peaked* — the useful learning all happened during warmup,
+and the configured `LR` is too high. Halve `LR` and re-check, rather than adding epochs.
+
+There is no `--patience` flag in this vendored fairseq, so training will not stop itself.
+Set `EPOCHS` deliberately, and run `sanity_check.py` on the result:
+
+```bash
+.venv/bin/python pipeline/sanity_check.py --ckpt receptor/ckpt/checkpoint_best.pt \
+    --data receptor/bin --coord --cpu
+```
+
+It reports median length, median longest repeated run, and ring fraction, which are the
+three numbers that move when a run has trained too long.
+
 ## Flags deliberately removed from the stock `scripts/train.sh`
 There is no protein pocket, so these must not be passed:
 - `--use-src-coord` — no coordinate files exist

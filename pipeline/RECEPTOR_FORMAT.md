@@ -227,6 +227,59 @@ So the realistic plan is: generate against the sweet-receptor pocket using exist
 weights first, and treat fine-tuning on a handful of pairs as an experiment that needs
 its own careful validation split, not as the default.
 
+## Validate every pocket before you run it
+
+A pocket centre is three numbers and wrong numbers do not announce themselves. The pocket
+is "every residue within 10 A of this point", so a centre that is off by a few Angstroms
+still yields a pocket, and a centre outside the protein yields a tiny one. Generation
+proceeds either way and produces molecules. The failure is silent.
+
+```bash
+.venv/bin/python pipeline/validate_pockets.py receptor/pairs.sweet_receptor.csv \
+    --pdb-path receptor/structures
+```
+
+It checks two things and exits 1 on failure, so it can gate a run:
+
+- **size** — 25-45 residues at 10 A. Measured across the pockets in this repo: 25 to 42.
+  Far below means the centre has escaped the protein; far above means it is in bulk
+  protein rather than a cavity.
+- **identity** — the residues the centre actually touches, printed so they can be read
+  against what the pocket was supposed to be. Name the ones a source specifies in an
+  `expect` column and they are checked automatically.
+
+Fill in `expect` wherever a source names residues. It is the stronger of the two checks,
+because it catches what size cannot: **a plausible-sized pocket in the wrong place.** It
+also quietly tests whether the source's residue numbering agrees with the structure's.
+
+### What this caught
+
+Twelve pocket centres were supplied for twelve sweet-receptor entries. Ten were correct.
+Checking each centre against the ligand actually modelled in its structure shows why:
+for every ligand-bound entry the centre sits on the ligand centroid to **0.00 A**, so the
+method used to derive them was sound.
+
+The two failures are both **apo** structures, which have no ligand to take a centroid
+from, and whose centre had been copied from a related entry that does not share their
+coordinate frame:
+
+| Entry | Supplied centre gave | Problem |
+| --- | --- | --- |
+| `9ut8` | 33 residues, chain A | **Passes on size, wrong site.** Lining is Leu209-Val273, not the sweetener site. Copied from `9utb`. |
+| `9uta` | 19 residues, chain B | Too small, and this entry is transmembrane-only — it has no flytrap domain for a flytrap centre to land in. |
+
+`9ut8` is the instructive one: a size-only check would have passed it and the run would
+have quietly conditioned on the wrong part of the protein.
+
+Both are corrected in `receptor/pairs.sweet_receptor.csv`. For `9ut8`, the residues lining
+the verified `9utb` pocket were re-centred in the apo structure, which moves the centre
+11.5 A. For `9uta`, `tmd_pocket.py` found the transmembrane pocket its own geometry
+implies. Both corrections now pass the identity check in full.
+
+Two entries are also titled for a ligand that is not in the deposited file (`9now`,
+aspartame; `9not`, sucralose) — their centres are fine, but do not expect to read a
+ligand out of them.
+
 ## Generating for several pockets at once
 
 This needs no code change and no training. Every row of `pairs.csv` is an independent

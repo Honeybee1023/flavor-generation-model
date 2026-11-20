@@ -57,11 +57,14 @@ def main():
                     help='pocket radius in Angstroms (default %(default)s)')
     ap.add_argument('--offsets', nargs='*', type=float, default=[0, 3, 6, 9, 12],
                     help='Angstroms to shift along the extracellular axis (default: %(default)s)')
+    ap.add_argument('--margin', type=int, default=60,
+                    help='residues more than this far before LO define the extracellular '
+                         'reference (default %(default)s)')
     a = ap.parse_args()
     lo, hi = a.range
 
-    rows = [r for r in read_atom_site(a.cif) if r.get('group_PDB') == 'ATOM'
-            and r.get('auth_asym_id') == a.chain]
+    all_rows = [r for r in read_atom_site(a.cif) if r.get('group_PDB') == 'ATOM']
+    rows = [r for r in all_rows if r.get('auth_asym_id') == a.chain]
     if not rows:
         sys.exit(f'no ATOM records for chain {a.chain!r}')
 
@@ -77,12 +80,25 @@ def main():
             ca.append((num, p))
 
     bundle = [p for n, p in ca if lo <= n <= hi]
-    # Everything well above the bundle is the extracellular domain, which fixes "up"
-    # without needing to know which way the membrane normal points.
-    outside = [p for n, p in ca if n < lo - 60]
+
+    # Everything well before the bundle in sequence is extracellular, which fixes "up"
+    # without needing to know which way the membrane normal points. This is taken from
+    # every chain, not just the one being scanned: the subunits sit in one membrane and
+    # share a frame, so they agree on which way is out. It matters for structures that
+    # resolve only the transmembrane region, where one chain may begin too late to
+    # supply a reference of its own.
+    outside = []
+    for r in all_rows:
+        if r.get('label_atom_id') != 'CA' or r.get('label_comp_id', '') not in THREE2ONE:
+            continue
+        if int(r['auth_seq_id']) < lo - a.margin:
+            try:
+                outside.append((float(r['Cartn_x']), float(r['Cartn_y']), float(r['Cartn_z'])))
+            except (KeyError, ValueError):
+                pass
     if len(bundle) < 20 or len(outside) < 20:
-        sys.exit(f'not enough residues: {len(bundle)} in the bundle range, '
-                 f'{len(outside)} outside it. Check --range.')
+        sys.exit(f'not enough residues: {len(bundle)} in the bundle range, {len(outside)} '
+                 f'before it across all chains. Check --range, or lower --margin.')
 
     cen = tuple(sum(p[k] for p in bundle) / len(bundle) for k in range(3))
     ext = tuple(sum(p[k] for p in outside) / len(outside) for k in range(3))

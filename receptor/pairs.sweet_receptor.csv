@@ -1,6 +1,16 @@
-pdb_id,center_x,center_y,center_z,smiles,split,evidence,source
-9nov,169.378,168.319,120.056,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,experimental,PDB:9NOV TAS1R2 VFT orthosteric site; centroid of the bound sucralose
-9utb,179.511,169.180,124.916,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,experimental,PDB:9UTB TAS1R2 VFT orthosteric site; centroid of the bound sucralose
-9nov,189.455,195.113,119.183,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,predicted,PDB:9NOV TAS1R3 VFT cleft; mapped from the TAS1R2 pocket by sequence alignment. No confirmed binder - SMILES is a placeholder reference only
-9utb,194.346,177.989,215.180,CC(C(=O)O)OC1=CC=C(C=C1)OC,test,functional-assay,PDB:9UTB TAS1R3 TMD; pocket located geometrically and contains Q637 S640 H641 F730 L798. Lactisole is an inhibitor of this site
-9utb,178.562,200.082,216.802,CC(C(=O)O)OC1=CC=C(C=C1)OC,test,predicted,PDB:9UTB TAS1R2 TMD bundle; located geometrically. No confirmed binder - SMILES is a placeholder reference only
+pdb_id,center_x,center_y,center_z,smiles,split,expect,evidence,source
+9nov,169.378,168.319,120.056,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; centroid of the bound sucralose
+9utb,179.511,169.180,124.916,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; centroid of the bound sucralose
+9utc,179.065,172.769,248.534,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; centroid of the bound sucralose
+9oq4,163.609,167.286,95.105,COC1=C(C=C(C=C1)CCCN[C@@H](CC(=O)O)C(=O)N[C@@H](CC2=CC=CC=C2)C(=O)OC)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; centroid of the bound advantame; compact state
+9oq5,172.800,174.485,96.663,COC1=C(C=C(C=C1)CCCN[C@@H](CC(=O)O)C(=O)N[C@@H](CC2=CC=CC=C2)C(=O)OC)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; centroid of the bound advantame; intermediate state
+9oq6,173.286,167.285,95.168,COC1=C(C=C(C=C1)CCCN[C@@H](CC(=O)O)C(=O)N[C@@H](CC2=CC=CC=C2)C(=O)OC)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; centroid of the bound advantame; loose state
+9now,169.378,168.319,120.056,COC(=O)[C@H](CC1=CC=CC=C1)NC(=O)[C@H](CC(=O)O)N,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; entry is titled aspartame-bound but no ligand is modelled; centre shares the 9nov frame
+9nou,169.378,168.319,120.056,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; no ligand modelled; centre shares the 9nov frame
+9not,169.378,168.319,120.056,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; no ligand modelled; centre shares the 9nov frame
+9nor,169.378,168.319,120.056,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric; no ligand modelled; centre shares the 9nov frame
+9ut8,172.140,171.029,116.240,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,TYR103;ASP142;SER144,experimental,TAS1R2 VFT orthosteric in the apo state; CORRECTED - the supplied centre was the 9utb one and this entry does not share that frame
+9uta,185.008,172.383,215.891,CC(C(=O)O)OC1=CC=C(C=C1)OC,test,GLN637;SER640;HIS641;PHE730;LEU798,functional-assay,TAS1R3 TMD in the apo state; CORRECTED - the supplied centre was a VFT one and this entry contains no VFT domain
+9nov,189.455,195.113,119.183,C([C@@H]1[C@@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CCl)O)O)CCl)O)O)Cl)O,test,,predicted,TAS1R3 VFT cleft; carried from chain A by map_pocket.py; no confirmed binder - SMILES is a reference only
+9utb,194.346,177.989,215.180,CC(C(=O)O)OC1=CC=C(C=C1)OC,test,GLN637;SER640;HIS641;PHE730;LEU798,functional-assay,TAS1R3 TMD; located by tmd_pocket.py; lining matches the lactisole site
+9utb,178.562,200.082,216.802,CC(C(=O)O)OC1=CC=C(C=C1)OC,test,,predicted,TAS1R2 TMD bundle; located by tmd_pocket.py; no confirmed binder - SMILES is a reference only

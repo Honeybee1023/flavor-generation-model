@@ -298,6 +298,45 @@ at beam 40 (800 molecules, CPU): **96-99% valid, 94-99% containing a ring** — 
 band as the released model on its own benchmark pockets, so real TAS1R pockets are not
 unusual input.
 
+### Beam search or sampling
+
+`generate_protein.sh` uses beam search by default. Sampling is available by passing
+`--sampling --sampling-topp P` through to it. Measured across the five pockets, four
+seeds, 40 candidates each (800 molecules per setting, CPU, released weights):
+
+| setting | validity | unique valid | unique/valid | internal diversity | pocket signal |
+| --- | --- | --- | --- | --- | --- |
+| beam 40 | 98.4% | 624 | 79.3% | 0.826 | **2.65%** |
+| top-p 0.80 | 85.4% | **671** | 98.2% | 0.878 | 0.31% |
+| top-p 0.90 | 67.1% | 535 | 99.6% | 0.891 | 0.22% |
+| top-p 0.95 | 40.5% | 324 | 100.0% | 0.911 | 0.22% |
+
+"Pocket signal" is the separation from the permutation test above, divided by the
+within-pocket spread. The raw separation cannot be compared across these rows, because
+they differ in how spread out their output is to begin with; the ratio can.
+
+Two things to take from this.
+
+**Validity falls off a cliff above top-p 0.80.** At 0.95 fewer than half the outputs
+parse, and the unique-molecule yield is about half beam's despite every valid molecule
+being distinct. 0.95 is not a useful setting here.
+
+**top-p 0.80 beats beam on yield and diversity, and loses on pocket conditioning.** It
+returns more unique valid molecules than beam does (671 against 624) and they are more
+varied (0.878 against 0.826), because beam spends roughly a fifth of its output on
+duplicates. But its pocket signal is about eight times weaker.
+
+That is the real trade, and it is not a tuning problem. Beam search concentrates output
+where the pocket's effect on the token probabilities dominates; sampling draws from the
+tail, which adds variation the pocket had no say in. More diversity and stronger pocket
+conditioning pull against each other.
+
+So: **beam 40 stays the default**, because demonstrating that generation responds to the
+pocket is the point of conditioning on one at all. Reach for `--sampling --sampling-topp
+0.80` when the goal is to cover more chemical space and a weaker pocket signal is an
+acceptable price — and say which setting produced a molecule set, because the two are not
+interchangeable.
+
 ### Measuring whether the pocket mattered
 
 Counting molecules two pockets have in common does **not** answer this, and the number is

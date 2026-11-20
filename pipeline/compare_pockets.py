@@ -113,14 +113,15 @@ def main():
                 count += 1
         return total / count if count else 0.0
 
-    def separation(groups):
+    def separation(groups, detail=False):
         keys = sorted(groups)
         within = [mean_distance(groups[k], groups[k], True) for k in keys if len(groups[k]) > 1]
         between = [mean_distance(groups[keys[i]], groups[keys[j]], False)
                    for i in range(len(keys)) for j in range(i + 1, len(keys))]
-        return statistics.mean(between) - statistics.mean(within)
+        w, b = statistics.mean(within), statistics.mean(between)
+        return (b - w, w) if detail else b - w
 
-    observed = separation(fps)
+    observed, within_spread = separation(fps, detail=True)
     pooled = [fp for sid in ids for fp in fps[sid]]
     sizes = [len(fps[sid]) for sid in ids]
     null = []
@@ -139,6 +140,11 @@ def main():
     print(f'  shuffled  {statistics.mean(null):+.5f} +/- {statistics.stdev(null):.5f}'
           f'   ({a.permutations} label permutations)')
     print(f'  p = {p:.4f}')
+    # The raw separation is an absolute distance, so it cannot be compared between
+    # decoding settings that differ in how spread out their output is to begin with.
+    # Dividing by the within-pocket spread gives a figure that can be.
+    print(f'  separation as a fraction of within-pocket spread: '
+          f'{100 * observed / within_spread:.2f}%   (within-pocket mean {within_spread:.3f})')
     print('\n  ' + ('the pocket changes the distribution of generated molecules'
                     if p < 0.05 else
                     'no detectable effect of the pocket at this sample size'))

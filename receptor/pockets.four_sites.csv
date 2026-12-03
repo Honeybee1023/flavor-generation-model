@@ -1,0 +1,5 @@
+pocket,pdb_id,chain,center_x,center_y,center_z,n_residues,expect,evidence
+TAS1R2_VFT,9utb,A,179.511,169.180,124.916,35,TYR103;ASP142;SER144,experimental - sits on the bound ligand to 0.00 A
+TAS1R3_VFT,9utb,B,189.979,201.283,123.044,28,HIS145;SER147,homology - carried from TAS1R2 VFT by sequence alignment
+TAS1R2_TMD,9utb,A,178.562,200.082,216.802,39,,geometric - 7TM bundle interior
+TAS1R3_TMD,9utb,B,194.346,177.989,215.180,42,GLN637;SER640;HIS641;PHE730;LEU798,experimental - lactisole site

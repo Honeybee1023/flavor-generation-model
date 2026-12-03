@@ -280,6 +280,37 @@ Two entries are also titled for a ligand that is not in the deposited file (`9no
 aspartame; `9not`, sucralose) — their centres are fine, but do not expect to read a
 ligand out of them.
 
+## The four sites, in one coordinate frame
+
+`receptor/pockets.four_sites.csv` holds the four distinct binding sites of the receptor,
+all taken from **9UTB** so that they share one coordinate frame. Anything that compares
+sites against each other -- docking especially -- needs that, because centres copied
+between entries land in the wrong place (see the two corrections above).
+
+| pocket | chain | centre | residues | basis |
+| --- | --- | --- | --- | --- |
+| TAS1R2 VFT | A | 179.511 169.180 124.916 | 35 | experimental; sits on the bound ligand to 0.00 A |
+| TAS1R3 VFT | B | 189.979 201.283 123.044 | 28 | homology, carried from the TAS1R2 site |
+| TAS1R2 TMD | A | 178.562 200.082 216.802 | 39 | geometry of the 7TM bundle |
+| TAS1R3 TMD | B | 194.346 177.989 215.180 | 42 | experimental; lactisole site |
+
+All four pass `validate_pockets.py`. The closest two centres are 27 A apart, so at the
+10 A pocket radius no two of them share a residue.
+
+**The TAS1R3 VFT centre is the weakest of the four and should be reported as such.** It
+was carried onto chain B by aligning the two chains' observed sequences (32.8% identity,
+33 of 35 pocket residues mapped), not read off a bound ligand. The TAS1R2 site's TYR103
+has no equivalent in TAS1R3 at all -- it falls in an alignment gap -- so the two sites are
+genuinely not the same site, and the identity check for this row asserts only the two
+residues that do map (HIS145, SER147).
+
+**If several pockets come out at the same centre, suspect indexing by `pdb_id`.** All four
+sites here live in one entry, so any dict, merge or duplicate-drop keyed on the PDB ID
+alone keeps one row and silently discards the rest. Deriving a centre by auto-detecting a
+bound ligand has the same failure: the lookup finds the same ligand every time. Explicit
+`center_x/y/z` per row is what avoids both. `prepare_receptor.py` reads rows as a list and
+is not affected.
+
 ## Generating for several pockets at once
 
 This needs no code change and no training. Every row of `pairs.csv` is an independent
